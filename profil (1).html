@@ -1,0 +1,1750 @@
+<!DOCTYPE html>
+<html lang="fr" translate="no">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="google" content="notranslate">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0"/>
+  <link rel="preconnect" href="https://www.gstatic.com">
+  <link rel="preconnect" href="https://firestore.googleapis.com">
+  <title>ArtiRoyce – Mon Profil</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    :root { --red: #e63224; --green: #27a945; --orange: #ff9800; --gray: #f5f5f5; --dark: #1a1a1a; }
+    body { font-family: 'Segoe UI', Arial, sans-serif; background: #f0f0f0; width: 100%; max-width: 100%; margin: 0 auto; min-height: 100vh; overflow-x: hidden; }
+
+    /* ── HEADER ── */
+    .top-header { background: #fff; display: flex; align-items: center; justify-content: space-between; padding: 10px 14px; border-bottom: 2px solid #eee; position: sticky; top: 0; z-index: 100; }
+    .back-btn { display: flex; align-items: center; gap: 6px; color: var(--red); font-size: 13px; font-weight: 700; text-decoration: none; background: none; border: none; cursor: pointer; }
+    .logo-wrap { display: flex; align-items: center; gap: 6px; }
+    .logo-text { font-size: 18px; font-weight: 800; }
+    .logo-text .arti { color: var(--red); }
+    .logo-text .royce { color: var(--green); }
+    .header-actions { display: flex; gap: 8px; flex-shrink: 0; }
+    /* Sur un téléphone étroit, l'en-tête dépassait l'écran (418 px pour 360) : toute la page
+       devenait plus large que l'écran, d'où le logo et le rond rose décalés vers la droite. */
+    html { overflow-x: hidden; }
+    .top-header { gap: 6px; }
+    .logo-wrap { min-width: 0; flex-shrink: 1; }
+    .logo-wrap svg { flex-shrink: 0; }
+    @media (max-width: 420px) {
+      .top-header { padding: 10px 8px; }
+      .header-actions { gap: 4px; }
+      .logo-wrap svg { width: 24px; height: 18px; }
+      .logo-text { font-size: 15px; }
+      .icon-btn, .btn-signaler-header, .btn-deconnexion { width: 32px !important; height: 32px !important; }
+      .lang-current { padding: 6px 7px; font-size: 12px; }
+    }
+    .logo-wrap { overflow: hidden; }
+    @media (max-width: 390px) { .logo-text { display: none; } }
+    /* Boutons header colorés */
+    .icon-btn { width: 36px; height: 36px; border-radius: 50%; background: var(--gray); border: 1.5px solid #ddd; cursor: pointer; display: flex; align-items: center; justify-content: center; font-size: 16px; transition: all 0.2s; }
+    .icon-btn:hover { background: #eee; }
+    .btn-signaler-header { width: 36px; height: 36px; border-radius: 50%; background: var(--gray); border: 1.5px solid #ddd; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: all 0.2s; }
+    .btn-signaler-header:hover { background: #eee; }
+    .btn-deconnexion { width: 36px; height: 36px; border-radius: 50%; background: var(--gray); border: 1.5px solid #ddd; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: all 0.2s; }
+    .btn-deconnexion:hover { background: #eee; }
+
+    /* ── BADGES KYC ── */
+    .kyc-banner { display: none; }
+    .kyc-banner.show { display: block; }
+    .kyc-banner-new { background: linear-gradient(135deg, #1a1a2e, #0f3460); padding: 18px 16px; position: relative; overflow: hidden; }
+    .kyc-banner-new::before { content: ''; position: absolute; inset: 0; background: linear-gradient(135deg, rgba(230,50,36,0.2), rgba(39,169,69,0.2)); }
+    .kyc-banner-new-content { position: relative; z-index: 1; }
+    .kyc-banner-new-top { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
+    .kyc-banner-icon { width: 44px; height: 44px; border-radius: 12px; background: rgba(255,255,255,0.15); display: flex; align-items: center; justify-content: center; font-size: 22px; flex-shrink: 0; }
+    .kyc-banner-text h3 { font-size: 15px; font-weight: 800; color: #fff; margin-bottom: 2px; }
+    .kyc-banner-text p { font-size: 12px; color: rgba(255,255,255,0.75); line-height: 1.4; }
+    .kyc-btn-primary { width: 100%; padding: 13px; background: linear-gradient(135deg, var(--green), #1e8c38); color: #fff; border: none; border-radius: 10px; font-size: 14px; font-weight: 800; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px; }
+    .kyc-banner-waiting { background: linear-gradient(135deg, #fff8e1, #fffde7); border-left: 5px solid var(--orange); padding: 16px; display: flex; gap: 12px; align-items: flex-start; }
+    .kyc-waiting-icon { font-size: 28px; flex-shrink: 0; animation: pulse 2s infinite; }
+    @keyframes pulse { 0%,100%{opacity:1;}50%{opacity:0.5;} }
+    .kyc-waiting-text h3 { font-size: 14px; font-weight: 800; color: #7a4f00; margin-bottom: 3px; }
+    .kyc-waiting-text p { font-size: 12px; color: #6d4c00; line-height: 1.4; }
+    .kyc-waiting-badge { display: inline-flex; align-items: center; gap: 4px; background: var(--orange); color: #fff; font-size: 11px; font-weight: 700; padding: 3px 10px; border-radius: 20px; margin-top: 8px; }
+    .kyc-banner-rejected { background: #fff0f0; border-left: 5px solid var(--red); padding: 16px; }
+    .kyc-rejected-top { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+    .kyc-rejected-icon { font-size: 28px; flex-shrink: 0; }
+    .kyc-rejected-title { font-size: 14px; font-weight: 800; color: #c0392b; }
+    .kyc-rejected-sub { font-size: 12px; color: #888; margin-top: 1px; }
+    .kyc-rejected-reason { background: #fff5f5; border: 1.5px solid #f5c6cb; border-radius: 10px; padding: 12px 14px; margin-bottom: 14px; }
+    .kyc-rejected-reason-label { font-size: 10px; font-weight: 800; letter-spacing: 0.8px; color: var(--red); text-transform: uppercase; margin-bottom: 6px; display: flex; align-items: center; gap: 5px; }
+    .kyc-rejected-reason-text { font-size: 13px; color: #333; line-height: 1.6; font-weight: 500; }
+    .kyc-btn-retry { width: 100%; padding: 12px; background: var(--red); color: #fff; border: none; border-radius: 10px; font-size: 14px; font-weight: 800; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px; }
+    .kyc-banner-verified { background: linear-gradient(135deg, #e8f5e9, #f0fff4); border-left: 5px solid var(--green); padding: 14px 16px; display: flex; gap: 12px; align-items: center; }
+    .kyc-verified-icon { font-size: 28px; flex-shrink: 0; }
+    .kyc-verified-text h3 { font-size: 14px; font-weight: 800; color: #155724; margin-bottom: 2px; }
+    .kyc-verified-text p { font-size: 12px; color: #2d6a4f; }
+
+    /* ── COVER & AVATAR ── */
+    .cover-edit-btn { position: absolute; bottom: 10px; right: 10px; background: rgba(0,0,0,0.5); color: #fff; border: none; border-radius: 20px; padding: 5px 12px; font-size: 12px; font-weight: 600; cursor: pointer; }
+    .profile-info { background: #fff; padding: 14px 16px 0; }
+    .avatar-section { padding: 0; margin-top: -45px; margin-bottom: 10px; display: flex; align-items: flex-end; justify-content: space-between; }
+    .avatar-wrap { position: relative; }
+    .avatar { width: 90px; height: 90px; border-radius: 50%; border: 4px solid #fff; background: #1a1a6e; overflow: hidden; box-shadow: 0 4px 12px rgba(0,0,0,0.15); display: flex; align-items: center; justify-content: center; }
+    .avatar-initiale { font-size: 32px; font-weight: 800; color: #fff; line-height: 1; }
+    .avatar img { width: 100%; height: 100%; object-fit: cover; }
+    .avatar-edit { position: absolute; bottom: 4px; right: 4px; width: 26px; height: 26px; border-radius: 50%; background: var(--red); color: #fff; border: 2px solid #fff; font-size: 13px; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+    /* Cover avec photo */
+    .cover-photo { width: 100%; height: 180px; background: linear-gradient(160deg, #0a0a2e, #1a1a6e, #0d0d40); position: relative; overflow: hidden; }
+    .cover-photo img { width: 100%; height: 100%; object-fit: cover; position: absolute; inset: 0; }
+    .cover-edit-btn { position: absolute; bottom: 10px; right: 10px; background: rgba(0,0,0,0.5); color: #fff; border: none; border-radius: 20px; padding: 5px 12px; font-size: 12px; font-weight: 600; cursor: pointer; z-index: 2; }
+    .profile-actions { display: flex; gap: 8px; padding-bottom: 8px; }
+    .btn-contact { background: var(--red); color: #fff; border: none; padding: 8px 18px; border-radius: 20px; font-size: 13px; font-weight: 700; cursor: pointer; }
+    .btn-follow { background: #fff; color: var(--green); border: 2px solid var(--green); padding: 8px 18px; border-radius: 20px; font-size: 13px; font-weight: 700; cursor: pointer; }
+    .btn-follow.following { background: var(--green); color: #fff; }
+
+    /* ── INFOS PROFIL ── */
+    .profile-name { font-size: 20px; font-weight: 800; color: var(--dark); }
+    .profile-meta { display: flex; align-items: center; gap: 8px; margin-top: 6px; flex-wrap: wrap; }
+
+    /* ── NOUVEAU BADGE VÉRIFIÉ ── */
+    .verified-badge-new { display: inline-flex; align-items: center; gap: 6px; background: linear-gradient(135deg, #1a8c3a, #27a945); color: #fff; font-size: 12px; font-weight: 800; padding: 4px 10px 4px 4px; border-radius: 20px; box-shadow: 0 2px 8px rgba(39,169,69,0.35); }
+    .verified-badge-new .badge-icon { width: 22px; height: 22px; border-radius: 50%; background: #fff; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+    .pending-badge { background: var(--orange); color: #fff; font-size: 11px; font-weight: 700; padding: 4px 10px; border-radius: 20px; display: inline-flex; align-items: center; gap: 4px; }
+    .rejected-badge { background: var(--red); color: #fff; font-size: 11px; font-weight: 700; padding: 4px 10px; border-radius: 20px; display: inline-flex; align-items: center; gap: 4px; }
+    .suspended-badge { background: #555; color: #fff; font-size: 11px; font-weight: 700; padding: 4px 10px; border-radius: 20px; display: inline-flex; align-items: center; gap: 4px; }
+
+    /* ── MÉTIER ── */
+    .profile-metier {
+      display: inline-flex; align-items: center; gap: 5px;
+      font-size: 13px; font-weight: 700; color: #fff;
+      background: linear-gradient(135deg, var(--red), #c0392b);
+      padding: 3px 10px; border-radius: 20px;
+    }
+    .profile-metier.green { background: linear-gradient(135deg, var(--green), #1a8c3a); }
+
+    /* ── BIO ── */
+    .profile-bio { font-size: 13px; color: #666; margin-top: 10px; line-height: 1.6; padding: 10px 12px; background: #f9f9f9; border-radius: 8px; border-left: 3px solid var(--green); min-height: 60px; }
+
+    /* ── BOUTON MODIFIER PROFIL ── */
+    .btn-modifier-profil {
+      width: 100%; margin-top: 12px; margin-bottom: 4px;
+      padding: 11px; background: #f5f5f5; color: var(--dark);
+      border: 1.5px solid #ddd; border-radius: 10px;
+      font-size: 13px; font-weight: 700; cursor: pointer;
+      display: flex; align-items: center; justify-content: center; gap: 8px;
+      transition: all 0.2s;
+    }
+    .btn-modifier-profil:hover { background: #eee; }
+
+    .stats-row { display: flex; border-top: 1px solid #eee; margin-top: 14px; }
+    .stat-item { flex: 1; text-align: center; padding: 12px 6px; border-right: 1px solid #eee; }
+    .stat-item:last-child { border-right: none; }
+    .stat-num { font-size: 18px; font-weight: 800; color: var(--dark); }
+    .stat-num.red { color: var(--red); }
+    .stat-label { font-size: 10px; color: #888; margin-top: 2px; }
+
+    /* ── COORDONNÉES ── */
+    .section { background: #fff; margin-top: 10px; padding: 14px 12px; }
+    .section-title { font-size: 14px; font-weight: 800; color: var(--dark); margin-bottom: 14px; display: flex; align-items: center; gap: 6px; }
+    .coords-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .coord-item { display: flex; align-items: center; gap: 10px; background: var(--gray); border-radius: 12px; padding: 10px 12px; position: relative; }
+    .coord-circle { width: 42px; height: 42px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 20px; flex-shrink: 0; }
+    .coord-circle.phone { background: #e8f5e9; }
+    .coord-circle.whatsapp { background: #e8f5e9; }
+    .coord-circle.email { background: #fce4ec; }
+    .coord-circle.web { background: #e3f2fd; }
+    .coord-circle.location { background: #fff3e0; }
+    .coord-circle.hours { background: #f3e5f5; }
+    .coord-text { flex: 1; min-width: 0; }
+    .coord-label { font-size: 10px; color: #888; font-weight: 600; letter-spacing: 0.5px; }
+    .coord-value { font-size: 11px; color: var(--dark); font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 90px; }
+    .coord-save-btn { position: absolute; top: 6px; right: 6px; width: 22px; height: 22px; border-radius: 6px; background: var(--green); color: #fff; border: none; font-size: 11px; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+
+    .map-section { background: #fff; margin-top: 10px; padding: 14px 12px; }
+    .map-box { width: 100%; padding: 24px 16px; border-radius: 14px; background: #fff; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; cursor: pointer; border: 1.5px solid #eee; box-shadow: 0 2px 10px rgba(0,0,0,0.04); }
+    .map-icon { width: 46px; height: 46px; border-radius: 50%; background: #fdeceb; display: flex; align-items: center; justify-content: center; font-size: 21px; margin-bottom: 8px; }
+    .map-text { font-size: 14.5px; color: #1a1a1a; font-weight: 800; }
+    .map-subtext { font-size: 12px; color: #999; text-align: center; }
+    .btn-directions { width: 100%; margin-top: 12px; background: #fff; color: #1e8c38; border: 1.5px solid var(--green); padding: 13px; border-radius: 12px; font-size: 14px; font-weight: 700; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px; }
+
+    .monetize-section { background: #fff; margin-top: 10px; padding: 14px 12px; }
+    .monetize-card { background: #fff; border: 1.5px solid #f6d6d2; border-radius: 14px; padding: 16px; display: flex; align-items: flex-start; gap: 14px; }
+    .monetize-icon { width: 44px; height: 44px; border-radius: 12px; background: #fdeceb; display: flex; align-items: center; justify-content: center; flex-shrink: 0; font-size: 22px; }
+    .monetize-text h3 { font-size: 15px; font-weight: 800; color: #1a1a1a; }
+    .monetize-text p { font-size: 12.5px; color: #777; margin-top: 3px; line-height: 1.5; }
+
+    /* ═══ Progression vers la monétisation (0 → 100 000) ═══ */
+    .monet-prog { margin-top: 14px; border: 1.5px solid #eee; border-radius: 14px; padding: 16px 14px 14px; display: none; }
+    .monet-prog.show { display: block; }
+    .mp-top { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+    .mp-titre { font-size: 13.5px; font-weight: 800; color: #1a1a1a; }
+    .mp-total { font-size: 13px; font-weight: 800; color: var(--red); white-space: nowrap; }
+    .mp-sous { font-size: 11.5px; color: #888; margin-top: 3px; line-height: 1.4; }
+    .mp-piste { position: relative; height: 14px; background: #f1f1f4; border-radius: 10px; margin: 30px 0 6px; }
+    .mp-rempli { position: absolute; left: 0; top: 0; bottom: 0; width: 0; border-radius: 10px; background: linear-gradient(90deg, #27a945, #f5b301, #e63224); transition: width 1.2s ease; }
+    .mp-bulle { position: absolute; top: -26px; transform: translateX(-50%); background: #1a1a2e; color: #fff; font-size: 10.5px; font-weight: 800; padding: 3px 7px; border-radius: 8px; white-space: nowrap; transition: left 1.2s ease; }
+    .mp-bulle::after { content: ''; position: absolute; left: 50%; bottom: -4px; transform: translateX(-50%); border: 4px solid transparent; border-bottom: 0; border-top-color: #1a1a2e; }
+    .mp-tick { position: absolute; top: 3px; width: 2px; height: 8px; background: rgba(0,0,0,.12); border-radius: 1px; }
+    .mp-labels { position: relative; height: 14px; font-size: 9px; color: #aaa; font-weight: 700; }
+    .mp-labels span { position: absolute; transform: translateX(-50%); }
+    .mp-labels span.ok { color: #27a945; }
+    .mp-detail { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 12px; }
+    .mp-detail div { background: #f7f7f9; border-radius: 10px; padding: 7px 4px; text-align: center; font-size: 10.5px; color: #777; }
+    .mp-detail b { display: block; font-size: 14px; color: #1a1a1a; }
+    .mp-btn { width: 100%; margin-top: 12px; padding: 12px; border: none; border-radius: 12px; font-size: 14px; font-weight: 800; font-family: inherit; cursor: pointer; }
+    .mp-btn.bloque { background: #f1f1f4; color: #888; }
+    .mp-btn.pret { background: var(--green); color: #fff; }
+    .mp-reste { text-align: center; font-size: 11.5px; color: #888; margin-top: 7px; }
+    .monetize-badge { margin-top: 11px; background: #e63224; color: #fff; font-size: 11.5px; font-weight: 700; padding: 6px 13px; border-radius: 20px; display: inline-flex; align-items: center; gap: 6px; }
+
+    .media-section { background: #fff; margin-top: 10px; padding: 14px 12px 0; }
+    .media-tabs { display: flex; border-bottom: 2px solid #eee; margin-bottom: 2px; }
+    .media-tab { flex: 1; text-align: center; padding: 10px; font-size: 13px; font-weight: 700; color: #888; cursor: pointer; border-bottom: 3px solid transparent; transition: all 0.2s; }
+    .media-tab.active { color: var(--red); border-bottom-color: var(--red); }
+    .media-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2px; }
+    .media-item { aspect-ratio: 1; background: #eee; overflow: hidden; position: relative; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+    .media-item img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .media-item video { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .media-item .vid-badge { position: absolute; bottom: 5px; left: 5px; background: rgba(0,0,0,0.6); color: #fff; font-size: 10px; font-weight: 700; padding: 2px 6px; border-radius: 8px; }
+    /* Nombre de vues de chaque publication (comme TikTok), en bas à gauche de la vignette */
+    .media-item .vues-pub { position: absolute; left: 0; right: 0; bottom: 0; padding: 18px 7px 6px; display: flex; align-items: center; gap: 4px; color: #fff; font-size: 12.5px; font-weight: 800; letter-spacing: .1px; text-shadow: 0 1px 3px rgba(0,0,0,.6); background: linear-gradient(to top, rgba(0,0,0,.55), rgba(0,0,0,0)); pointer-events: none; }
+    .media-item .vues-pub svg { width: 14px; height: 14px; flex-shrink: 0; filter: drop-shadow(0 1px 2px rgba(0,0,0,.5)); }
+    .media-item .three-dots { position: absolute; top: 4px; right: 4px; background: rgba(0,0,0,0.55); color: #fff; border: none; border-radius: 50%; width: 22px; height: 22px; font-size: 13px; cursor: pointer; display: flex; align-items: center; justify-content: center; font-weight: 900; line-height: 1; z-index: 5; }
+    .media-item-add { aspect-ratio: 1; background: #f5f5f5; border: 2px dashed #ccc; display: flex; align-items: center; justify-content: center; cursor: pointer; transition: all .2s; }
+    .media-item-add:hover { border-color: var(--green); background: #f0fdf0; }
+    .media-empty { padding: 30px 16px; text-align: center; color: #bbb; font-size: 13px; font-weight: 600; grid-column: 1/-1; }
+
+    /* ── MENU CONTEXTUEL MEDIA ── */
+    .media-menu-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.5); z-index: 700; display: none; align-items: flex-end; justify-content: center; }
+    .media-menu-overlay.open { display: flex; }
+    .media-menu-sheet { background: #fff; border-radius: 20px 20px 0 0; width: 100%; max-width: 480px; padding-bottom: 28px; animation: slideUp 0.22s ease; }
+    .media-menu-preview { width: 100%; height: 200px; object-fit: cover; border-radius: 20px 20px 0 0; display: block; background: #000; }
+    .media-menu-preview-vid { width: 100%; height: 200px; object-fit: cover; border-radius: 20px 20px 0 0; display: block; background: #000; }
+    .media-menu-handle { width: 36px; height: 4px; background: #ddd; border-radius: 4px; margin: 10px auto; }
+    .media-menu-opt { display: flex; align-items: center; gap: 14px; padding: 14px 20px; border-bottom: 1px solid #f5f5f5; cursor: pointer; transition: background .15s; }
+    .media-menu-opt:hover { background: #f9f9f9; }
+    .media-menu-opt.danger { color: var(--red); }
+    .media-menu-opt .opt-icon { font-size: 22px; flex-shrink: 0; }
+    .media-menu-opt .opt-text { font-size: 14px; font-weight: 700; }
+    .media-menu-cancel { width: calc(100% - 32px); margin: 12px 16px 0; padding: 13px; background: #f5f5f5; border: none; border-radius: 12px; font-size: 14px; font-weight: 700; color: #555; cursor: pointer; }
+
+    /* VIEWER FULLSCREEN */
+    .fullscreen-viewer { position: fixed; inset: 0; background: rgba(0,0,0,0.95); z-index: 800; display: none; align-items: center; justify-content: center; }
+    .fullscreen-viewer.open { display: flex; }
+    .fullscreen-viewer img { max-width: 95vw; max-height: 90vh; object-fit: contain; border-radius: 8px; }
+    .fullscreen-viewer video { max-width: 95vw; max-height: 90vh; border-radius: 8px; }
+    .fv-close { position: absolute; top: 16px; right: 16px; width: 40px; height: 40px; border-radius: 50%; background: rgba(255,255,255,0.2); color: #fff; border: none; font-size: 22px; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+
+    .logout-section { background: #fff; margin-top: 10px; padding: 14px 12px; }
+    .btn-logout { width: 100%; padding: 13px; background: #f5f5f5; color: var(--dark); border: 1.5px solid #ddd; border-radius: 10px; font-size: 14px; font-weight: 700; cursor: pointer; }
+    .btn-logout:hover { background: #eee; }
+
+    /* ══════════════════════════════════
+       ── MODALE MODIFIER PROFIL ──
+    ══════════════════════════════════ */
+    .modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.6); z-index: 500; display: none; align-items: flex-end; justify-content: center; }
+    .modal-overlay.open { display: flex; }
+    .modal-sheet { background: #fff; border-radius: 20px 20px 0 0; width: 100%; max-width: 540px; max-height: 90vh; overflow-y: auto; animation: slideUp 0.25s ease; }
+    @keyframes slideUp { from { transform: translateY(100%); } to { transform: translateY(0); } }
+    .modal-handle { width: 40px; height: 4px; background: #ddd; border-radius: 4px; margin: 12px auto 8px; }
+    .modal-header { padding: 4px 20px 16px; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid #eee; }
+    .modal-title { font-size: 16px; font-weight: 800; color: var(--dark); }
+    .modal-close { background: none; border: none; font-size: 22px; color: #888; cursor: pointer; }
+    .modal-body { padding: 20px; }
+    .field-group { margin-bottom: 16px; }
+    .field-label { font-size: 11px; font-weight: 700; letter-spacing: 0.8px; color: #555; text-transform: uppercase; margin-bottom: 6px; display: block; }
+    .field-input { width: 100%; padding: 12px 14px; border: 1.5px solid #ddd; border-radius: 10px; font-size: 14px; color: var(--dark); outline: none; background: #fafafa; transition: border-color 0.2s; font-family: 'Segoe UI', Arial, sans-serif; }
+    .field-input:focus { border-color: var(--green); background: #fff; }
+    .field-readonly { background: #f0f0f0; color: #999; cursor: not-allowed; border: 1.5px solid #e0e0e0 !important; font-style: italic; pointer-events: none; }
+    .field-note { font-size: 11px; color: #aaa; margin-top: 4px; }
+    .btn-save-profil { width: 100%; padding: 14px; background: linear-gradient(135deg, var(--green), #1e8c38); color: #fff; border: none; border-radius: 12px; font-size: 15px; font-weight: 800; cursor: pointer; margin-top: 8px; }
+
+    /* ══════════════════════════════════
+       ── MODALE SIGNALER ──
+    ══════════════════════════════════ */
+    .signal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.6); z-index: 600; display: none; align-items: flex-end; justify-content: center; }
+    .signal-overlay.open { display: flex; }
+    .signal-sheet { background: #fff; border-radius: 20px 20px 0 0; width: 100%; max-width: 540px; padding: 0 0 30px; animation: slideUp 0.25s ease; }
+    .signal-header { padding: 16px 20px 12px; border-bottom: 1px solid #eee; display: flex; align-items: center; justify-content: space-between; }
+    .signal-title { font-size: 15px; font-weight: 800; color: var(--red); }
+    .signal-option { display: flex; align-items: center; gap: 12px; padding: 14px 20px; border-bottom: 1px solid #f5f5f5; cursor: pointer; transition: background 0.15s; }
+    .signal-option:hover { background: #fff5f5; }
+    .signal-option-icon { font-size: 22px; flex-shrink: 0; }
+    .signal-option-text { font-size: 14px; font-weight: 600; color: var(--dark); }
+    .signal-option-sub { font-size: 12px; color: #888; margin-top: 2px; }
+    .signal-cancel { width: calc(100% - 32px); margin: 12px 16px 0; padding: 13px; background: #f5f5f5; border: none; border-radius: 12px; font-size: 14px; font-weight: 700; color: #555; cursor: pointer; }
+    .signal-option.selected { background: #fff5f5; border-radius: 8px; }
+    .signal-confirm-zone { display: none; background: #f9fafb; border: 1.5px solid #ddd; border-radius: 10px; padding: 12px; margin: 10px 16px 0; }
+    .signal-confirm-zone.show { display: block; }
+    .signal-confirm-text { font-size: 13px; color: var(--dark); margin-bottom: 10px; }
+    .signal-confirm-btns { display: flex; gap: 8px; }
+    .btn-confirm-signal { flex: 1; padding: 11px; background: var(--red); color: #fff; border: none; border-radius: 8px; font-size: 13px; font-weight: 800; cursor: pointer; }
+    .btn-cancel-signal-selection { flex: 1; padding: 11px; background: #f5f5f5; color: var(--dark); border: none; border-radius: 8px; font-size: 13px; font-weight: 700; cursor: pointer; }
+
+    /* Toast */
+    .toast { position: fixed; top: 70px; left: 50%; transform: translateX(-50%); background: #1a1a1a; color: white; padding: 10px 20px; border-radius: 20px; font-size: 13px; font-weight: 600; z-index: 999; opacity: 0; transition: opacity 0.3s; pointer-events: none; white-space: nowrap; }
+    .toast.show { opacity: 1; }
+    .toast.success { background: var(--green); }
+    .toast.warning { background: var(--orange); }
+    .toast.error-t { background: var(--red); }
+
+    /* Chargement */
+    .loading-screen { position: fixed; inset: 0; width: 100%; height: 100%; background: #fff; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; z-index: 200; gap: 16px; transition: opacity 0.3s; }
+    .loading-screen.hidden { opacity: 0; pointer-events: none; }
+    .loading-spinner { width: 48px; height: 48px; border-radius: 50%; border: 4px solid #fde4ef; border-top-color: #ec4899; animation: spin 0.8s linear infinite; margin: 0 auto; flex-shrink: 0; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .loading-text { font-size: 14px; color: #888; font-weight: 600; }
+
+    .error-screen { position: fixed; inset: 0; background: #fff; display: none; flex-direction: column; align-items: center; justify-content: center; z-index: 200; gap: 16px; padding: 30px; text-align: center; }
+    .error-screen.show { display: flex; }
+    .btn-retry { padding: 13px; background: var(--green); color: #fff; border: none; border-radius: 10px; font-size: 14px; font-weight: 700; cursor: pointer; }
+    .btn-relogin { padding: 13px; background: none; color: var(--red); border: 1.5px solid var(--red); border-radius: 10px; font-size: 14px; font-weight: 700; cursor: pointer; }
+
+    /* Compte suspendu */
+    .suspended-screen { display: none; }
+    .suspended-screen.show { display: block; }
+    .suspended-banner { background: #333; color: #fff; padding: 20px 16px; text-align: center; }
+    .suspended-banner h3 { font-size: 16px; font-weight: 800; margin-bottom: 6px; }
+    .suspended-banner p { font-size: 13px; color: #ccc; line-height: 1.4; }
+
+    /* ── BANDEAU AVERTISSEMENT ADMIN ── */
+    .avertissement-banner { display: none; background: linear-gradient(135deg, #fff8e1, #fff3cd); border-left: 5px solid var(--orange); padding: 14px 16px; }
+    .avertissement-banner.show { display: flex; gap: 12px; align-items: flex-start; }
+    .avert-icon { font-size: 26px; flex-shrink: 0; }
+    .avert-title { font-size: 14px; font-weight: 800; color: #7a4f00; margin-bottom: 4px; }
+    .avert-msg { font-size: 13px; color: #6d4c00; line-height: 1.5; }
+    .avert-expire { font-size: 11px; color: #ff9800; font-weight: 700; margin-top: 6px; }
+    .avert-note { font-size: 11px; color: #999; margin-top: 4px; }
+
+
+    /* ── VIEWER PHOTO ── */
+    .photo-viewer { position: fixed; inset: 0; background: rgba(0,0,0,0.92); z-index: 99999; display: none; align-items: center; justify-content: center; }
+    .photo-viewer.open { display: flex; }
+    .photo-viewer img { max-width: 95vw; max-height: 90vh; border-radius: 12px; object-fit: contain; }
+    .photo-viewer-close { position: absolute; top: 16px; right: 16px; width: 40px; height: 40px; border-radius: 50%; background: rgba(255,255,255,0.2); color: #fff; border: none; font-size: 22px; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+
+    /* ── HISTORIQUE DES PHOTOS DE PROFIL ── */
+    .history-empty { text-align: center; padding: 20px 10px; color: #aaa; font-size: 13px; }
+    .history-grid { display: flex; flex-wrap: wrap; gap: 12px; }
+    .history-item { width: 84px; text-align: center; }
+    .history-thumb { width: 84px; height: 84px; border-radius: 12px; overflow: hidden; border: 1px solid #eee; background: #f5f5f5; }
+    .history-thumb img { width: 100%; height: 100%; object-fit: cover; }
+    .history-item.deleted .history-thumb img { opacity: 0.35; filter: grayscale(1); }
+    .history-date { font-size: 9.5px; color: #999; margin-top: 5px; line-height: 1.3; }
+    .history-actions { display: flex; justify-content: center; gap: 4px; margin-top: 5px; }
+    .history-btn { border: none; background: var(--gray); border-radius: 6px; font-size: 12px; padding: 3px 5px; cursor: pointer; line-height: 1; }
+    .history-btn.perm { background: #ffe5e0; }
+    .history-deleted-note { font-size: 8.5px; color: #c0392b; margin-top: 3px; line-height: 1.3; }
+
+    /* ── SUPPRIMER PHOTOS ── */
+    .btn-suppr-avatar { position: absolute; top: 0; right: 0; width: 22px; height: 22px; border-radius: 50%; background: #e63224; color: #fff; border: 2px solid #fff; font-size: 12px; cursor: pointer; display: none; align-items: center; justify-content: center; z-index: 10; font-weight: 800; line-height: 1; }
+    .btn-suppr-avatar.visible { display: flex; }
+    .btn-suppr-cover { position: absolute; top: 10px; left: 10px; background: rgba(200,0,0,0.8); color: #fff; border: none; border-radius: 20px; padding: 5px 12px; font-size: 12px; font-weight: 600; cursor: pointer; z-index: 3; display: none; }
+    .btn-suppr-cover.visible { display: block; }
+    .bottom-space { height: 30px; }
+    /* ══════════════════════════════════
+       VERSION ORDINATEUR / PC (règle n°13)
+    ══════════════════════════════════ */
+    @media (min-width: 768px) {
+      .btn-contact:hover, .btn-follow:hover, .media-tab:hover, .media-item:hover,
+      .btn-modifier-profil:hover, .icon-btn:hover, .signal-option:hover { opacity: 0.9; }
+      .avatar:hover, .cover-photo:hover { filter: brightness(0.97); }
+    }
+    /* ===== SÉLECTEUR DE LANGUE 🌍 ===== */
+    .lang-selector { position: relative; font-size: 12px; }
+    .lang-current { background: var(--gray); border: 1.5px solid #ddd; border-radius: 50px; padding: 7px 10px; font-weight: 700; cursor: pointer; display: flex; align-items: center; gap: 4px; color: #333; }
+    .lang-dropdown { display: none; position: absolute; right: 0; top: 115%; background: #fff; border-radius: 12px; box-shadow: 0 8px 24px rgba(0,0,0,0.15); padding: 6px; min-width: 170px; max-height: 260px; overflow-y: auto; z-index: 300; }
+    #langSel.open .lang-dropdown { display: block; }
+    .lang-option { padding: 8px 10px; border-radius: 8px; cursor: pointer; font-size: 13px; white-space: nowrap; color: #333; }
+    .lang-option:hover { background: #f4f5f7; }
+    .lang-option.active { background: #f0fff4; color: var(--green); font-weight: 700; }
+  </style>
+</head>
+<body>
+
+<div class="toast" id="toast"></div>
+
+<!-- ── CHARGEMENT ── -->
+<div class="loading-screen" id="loadingScreen">
+  <svg width="48" height="35" viewBox="0 0 160 110" xmlns="http://www.w3.org/2000/svg">
+    <path fill="#e02010" fill-rule="evenodd" d="M 90,55 L 68,17 L 24,17 L 2,55 L 24,93 L 68,93 Z M 71,55 L 59,34 L 33,34 L 21,55 L 33,76 L 59,76 Z"/>
+    <path fill="#27a945" fill-rule="evenodd" d="M 142,55 L 120,17 L 76,17 L 54,55 L 76,93 L 120,93 Z M 123,55 L 111,34 L 87,34 L 75,55 L 87,76 L 111,76 Z"/>
+    <polygon points="68,17 90,55 75,55 87,34" fill="white"/>
+    <path fill="#e02010" d="M 68,17 L 90,55 L 71,55 L 59,34 Z"/>
+    <polygon points="76,93 54,55 75,55 87,76" fill="white"/>
+    <path fill="#27a945" d="M 76,93 L 54,55 L 75,55 L 87,76 Z"/>
+  </svg>
+  <div class="loading-spinner"></div>
+  <div class="loading-text">Chargement de votre profil…</div>
+</div>
+
+<!-- ── ERREUR ── -->
+<div class="error-screen" id="errorScreen">
+  <div style="font-size:48px;">⚠️</div>
+  <div style="font-size:18px;font-weight:800;color:var(--dark);">Problème de connexion</div>
+  <div style="font-size:13px;color:#888;max-width:280px;text-align:center;" id="errorMsgText">Impossible de charger votre profil.</div>
+  <button class="btn-retry" onclick="location.reload()">🔄 Réessayer</button>
+  <button class="btn-relogin" onclick="forceLogout()">🚪 Se reconnecter</button>
+</div>
+
+<!-- ── MODALE MODIFIER PROFIL ── -->
+<div class="modal-overlay" id="modalModifier" onclick="closeModal()">
+  <div class="modal-sheet" onclick="event.stopPropagation()">
+    <div class="modal-handle"></div>
+    <div class="modal-header">
+      <span class="modal-title">✏️ Modifier mon profil</span>
+      <button class="modal-close" onclick="closeModal()">✕</button>
+    </div>
+    <div class="modal-body">
+      <!-- Champs non modifiables -->
+      <div class="field-group">
+        <label class="field-label" style="color:#999;">🔒 NOM COMPLET (VERROUILLÉ)</label>
+        <div style="background:#f0f0f0;border:1.5px solid #e0e0e0;border-radius:10px;padding:12px 14px;display:flex;align-items:center;gap:8px;">
+          <span style="font-size:16px;">🔒</span>
+          <span id="editNom" style="font-size:14px;color:#999;font-style:italic;flex:1;"></span>
+        </div>
+        <div class="field-note">Lié à votre KYC — inchangeable pour éviter les fraudes</div>
+      </div>
+      <!-- Pays (verrouillé) -->
+      <div class="field-group">
+        <label class="field-label" style="color:#999;">🔒 PAYS (VERROUILLÉ)</label>
+        <div style="background:#f0f0f0;border:1.5px solid #e0e0e0;border-radius:10px;padding:12px 14px;display:flex;align-items:center;gap:8px;">
+          <span style="font-size:16px;">🔒</span>
+          <span id="editPaysVerrouille" style="font-size:14px;color:#999;font-style:italic;flex:1;"></span>
+        </div>
+        <div class="field-note">Lié à votre KYC — inchangeable pour éviter les fraudes</div>
+      </div>
+      <!-- Ville d'inscription (verrouillée) -->
+      <div class="field-group">
+        <label class="field-label" style="color:#999;">🔒 VILLE (VERROUILLÉ)</label>
+        <div style="background:#f0f0f0;border:1.5px solid #e0e0e0;border-radius:10px;padding:12px 14px;display:flex;align-items:center;gap:8px;">
+          <span style="font-size:16px;">🔒</span>
+          <span id="editVilleVerrouillee" style="font-size:14px;color:#999;font-style:italic;flex:1;"></span>
+        </div>
+        <div class="field-note">Lié à votre KYC — inchangeable pour éviter les fraudes</div>
+      </div>
+      <!-- Métier -->
+      <div class="field-group">
+        <label class="field-label">🔨 Métier / Activité</label>
+        <input class="field-input" id="editMetier" placeholder="Ex: Menuisier, Tailleur, Bailleur, Boutique…"/>
+      </div>
+      <!-- Bio -->
+      <div class="field-group">
+        <label class="field-label">📝 Bio / Description</label>
+        <textarea class="field-input" id="editBio" rows="3" placeholder="Décrivez votre activité, votre expérience…" style="resize:vertical;"></textarea>
+      </div>
+      <!-- WhatsApp -->
+      <div class="field-group">
+        <label class="field-label">💬 WhatsApp</label>
+        <input class="field-input" id="editWhatsapp" type="tel" placeholder="+229 01 60 23 35 85"/>
+      </div>
+      <!-- Ville actuelle (modifiable, sert à la localisation) -->
+      <div class="field-group">
+        <label class="field-label">📍 Ville actuelle</label>
+        <input class="field-input" id="editVille" placeholder="Ex: Cotonou"/>
+      </div>
+      <!-- Adresse -->
+      <div class="field-group">
+        <label class="field-label">📍 Adresse / Localisation</label>
+        <input class="field-input" id="editAdresse" placeholder="Ex: Cotonou, Akpakpa, Rue 12…"/>
+      </div>
+      <!-- Horaires -->
+      <div class="field-group">
+        <label class="field-label">🕐 Horaires</label>
+        <input class="field-input" id="editHoraires" placeholder="Ex: Lun-Sam 8h-18h"/>
+      </div>
+      <!-- Site web -->
+      <div class="field-group">
+        <label class="field-label">🌐 Site Web</label>
+        <input class="field-input" id="editSiteWeb" type="url" placeholder="https://monsite.com"/>
+      </div>
+      <button class="btn-save-profil" onclick="saveProfile()">💾 Enregistrer les modifications</button>
+    </div>
+  </div>
+</div>
+
+<!-- ── MODALE SIGNALER ── -->
+<div class="signal-overlay" id="signalOverlay" onclick="closeSignal()">
+  <div class="signal-sheet" onclick="event.stopPropagation()">
+    <div class="signal-header">
+      <span class="signal-title">⚑ <span data-i18n="pv_report_title">Signaler ce profil</span></span>
+      <button class="modal-close" onclick="closeSignal()">✕</button>
+    </div>
+    <div class="signal-option" onclick="selectionnerRaisonPro('Faux profil ou usurpation d\'identité', this)">
+      <div class="signal-option-icon">🎭</div>
+      <div><div class="signal-option-text" data-i18n="pv_report_fake">Faux profil</div><div class="signal-option-sub" data-i18n="pv_report_fake_sub">Usurpation d'identité ou fausse identité</div></div>
+    </div>
+    <div class="signal-option" onclick="selectionnerRaisonPro('Arnaque ou escroquerie', this)">
+      <div class="signal-option-icon">⚠️</div>
+      <div><div class="signal-option-text" data-i18n="pv_report_scam">Arnaque ou escroquerie</div><div class="signal-option-sub" data-i18n="pv_report_scam_sub">Tentative de fraude ou vol d'argent</div></div>
+    </div>
+    <div class="signal-option" onclick="selectionnerRaisonPro('Contenu inapproprié ou offensant', this)">
+      <div class="signal-option-icon">🚫</div>
+      <div><div class="signal-option-text" data-i18n="pv_report_content">Contenu inapproprié</div><div class="signal-option-sub" data-i18n="pv_report_content_sub">Photos ou textes choquants ou offensants</div></div>
+    </div>
+    <div class="signal-option" onclick="selectionnerRaisonPro('Comportement abusif ou harcèlement', this)">
+      <div class="signal-option-icon">😡</div>
+      <div><div class="signal-option-text" data-i18n="pv_report_harass">Harcèlement</div><div class="signal-option-sub" data-i18n="pv_report_harass_sub">Comportement abusif envers des clients</div></div>
+    </div>
+    <div class="signal-option" onclick="selectionnerRaisonPro('Autre raison', this)">
+      <div class="signal-option-icon">📋</div>
+      <div><div class="signal-option-text" data-i18n="pv_report_other">Autre raison</div><div class="signal-option-sub" data-i18n="pv_report_other_sub">Signalement général</div></div>
+    </div>
+    <div class="signal-confirm-zone" id="signalConfirmZone">
+      <div class="signal-confirm-text"><span data-i18n="pv_report_confirm_text">Confirmer le signalement pour :</span> <strong id="signalConfirmRaison"></strong> ?</div>
+      <div class="signal-confirm-btns">
+        <button class="btn-confirm-signal" onclick="envoyerSignalementPro()">✓ <span data-i18n="pv_report_confirm_btn">Confirmer</span></button>
+        <button class="btn-cancel-signal-selection" onclick="annulerSelectionRaisonPro()" data-i18n="pv_report_cancel_selection">Changer</button>
+      </div>
+    </div>
+    <button class="signal-cancel" onclick="closeSignal()" data-i18n="pv_report_cancel">Annuler</button>
+  </div>
+</div>
+
+<!-- ── HEADER ── -->
+<div class="top-header">
+  <a href="accueil.html" class="back-btn" onclick="return window.__retourIntelligent(event)">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+    <span data-i18n="pro_back">Retour</span>
+  </a>
+  <div class="logo-wrap">
+    <svg width="32" height="23" viewBox="0 0 160 110" xmlns="http://www.w3.org/2000/svg">
+      <path fill="#e02010" fill-rule="evenodd" d="M 90,55 L 68,17 L 24,17 L 2,55 L 24,93 L 68,93 Z M 71,55 L 59,34 L 33,34 L 21,55 L 33,76 L 59,76 Z"/>
+      <path fill="#27a945" fill-rule="evenodd" d="M 142,55 L 120,17 L 76,17 L 54,55 L 76,93 L 120,93 Z M 123,55 L 111,34 L 87,34 L 75,55 L 87,76 L 111,76 Z"/>
+      <polygon points="68,17 90,55 75,55 87,34" fill="white"/>
+      <path fill="#e02010" d="M 68,17 L 90,55 L 71,55 L 59,34 Z"/>
+      <polygon points="76,93 54,55 75,55 87,76" fill="white"/>
+      <path fill="#27a945" d="M 76,93 L 54,55 L 75,55 L 87,76 Z"/>
+    </svg>
+    <div class="logo-text"><span class="arti">Arti</span><span class="royce">Royce</span></div>
+  </div>
+  <div class="header-actions">
+    <div class="lang-selector" id="langSel">
+      <button type="button" class="lang-current" onclick="document.getElementById('langSel').classList.toggle('open')">🌍 <span id="activFlag">🇫🇷</span> <span id="activCode">FR</span></button>
+      <div class="lang-dropdown">
+        <div class="lang-option active" data-lang="FR" onclick="setLang('FR','🇫🇷',this)">🇫🇷 Français</div>
+        <div class="lang-option" data-lang="EN" onclick="setLang('EN','🇬🇧',this)">🇬🇧 English</div>
+        <div class="lang-option" data-lang="ES" onclick="setLang('ES','🇪🇸',this)">🇪🇸 Español</div>
+        <div class="lang-option" data-lang="PT" onclick="setLang('PT','🇧🇷',this)">🇧🇷 Português</div>
+        <div class="lang-option" data-lang="AR" onclick="setLang('AR','🇸🇦',this)">🇸🇦 العربية</div>
+        <div class="lang-option" data-lang="ZH" onclick="setLang('ZH','🇨🇳',this)">🇨🇳 中文</div>
+        <div class="lang-option" data-lang="RU" onclick="setLang('RU','🇷🇺',this)">🇷🇺 Русский</div>
+        <div class="lang-option" data-lang="DE" onclick="setLang('DE','🇩🇪',this)">🇩🇪 Deutsch</div>
+        <div class="lang-option" data-lang="JA" onclick="setLang('JA','🇯🇵',this)">🇯🇵 日本語</div>
+        <div class="lang-option" data-lang="HI" onclick="setLang('HI','🇮🇳',this)">🇮🇳 हिन्दी</div>
+      </div>
+    </div>
+    <!-- Partager - vert -->
+    <button class="icon-btn" onclick="shareProfile()" title="Partager ce profil">
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#1a1a1a" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
+    </button>
+    <!-- Signaler - rouge -->
+    <button class="btn-signaler-header" onclick="openSignal()" title="Signaler ce profil">
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#1a1a1a" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/></svg>
+    </button>
+    <!-- Déconnexion - rouge avec SVG power -->
+    <button class="btn-deconnexion" onclick="deconnexion()" title="Se déconnecter">
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#1a1a1a" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+    </button>
+  </div>
+</div>
+
+<!-- ── BANDEAUX KYC ── -->
+<div class="kyc-banner" id="bannerNew">
+  <div class="kyc-banner-new">
+    <div class="kyc-banner-new-content">
+      <div class="kyc-banner-new-top">
+        <div class="kyc-banner-icon">🛡️</div>
+        <div class="kyc-banner-text">
+          <h3>Passez votre vérification KYC</h3>
+          <p>Sans vérification, votre profil est <strong style="color:#ff9800;">invisible</strong> pour les clients et les fans.</p>
+        </div>
+      </div>
+      <button class="kyc-btn-primary" onclick="window.location.href='kyc.html'">🚀 Commencer la vérification KYC →</button>
+    </div>
+  </div>
+</div>
+<div class="kyc-banner" id="bannerWaiting">
+  <div class="kyc-banner-waiting">
+    <div class="kyc-waiting-icon">⏳</div>
+    <div class="kyc-waiting-text">
+      <h3>Vérification en cours…</h3>
+      <p>Notre équipe examine votre dossier. Validation sous 24 à 48 heures.</p>
+      <div class="kyc-waiting-badge">⏰ En cours d'examen</div>
+    </div>
+  </div>
+</div>
+<div class="kyc-banner" id="bannerRejected">
+  <div class="kyc-banner-rejected">
+    <div class="kyc-rejected-top">
+      <div class="kyc-rejected-icon">❌</div>
+      <div>
+        <div class="kyc-rejected-title">Vérification KYC rejetée</div>
+        <div class="kyc-rejected-sub">Lisez la raison ci-dessous et soumettez à nouveau</div>
+      </div>
+    </div>
+    <div class="kyc-rejected-reason" id="rejectReasonBox">
+      <div class="kyc-rejected-reason-label">📋 Raison communiquée par l'équipe ArtiRoyce</div>
+      <div class="kyc-rejected-reason-text" id="rejectReasonText">Aucune raison précisée.</div>
+    </div>
+    <button class="kyc-btn-retry" onclick="window.location.href='kyc.html'">🔄 Soumettre à nouveau mon dossier →</button>
+  </div>
+</div>
+<div class="kyc-banner" id="bannerVerified">
+  <div class="kyc-banner-verified">
+    <div class="kyc-verified-icon">
+      <svg width="32" height="32" viewBox="0 0 32 32" fill="none">
+        <path d="M16 2L19.5 7.5L26 6L24.5 12.5L30 16L24.5 19.5L26 26L19.5 24.5L16 30L12.5 24.5L6 26L7.5 19.5L2 16L7.5 12.5L6 6L12.5 7.5L16 2Z" fill="#27a945"/>
+        <path d="M11 16L14.5 19.5L21 13" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+    </div>
+    <div class="kyc-verified-text">
+      <h3>Profil vérifié et visible !</h3>
+      <p>Les clients et les fans peuvent vous trouver.</p>
+    </div>
+  </div>
+</div>
+
+<!-- ── BANDEAU AVERTISSEMENT ADMIN ── -->
+<div class="avertissement-banner" id="bannerAvertissement">
+  <div class="avert-icon">⚠️</div>
+  <div>
+    <div class="avert-title">⚠️ Avertissement de l'équipe ArtiRoyce</div>
+    <div class="avert-msg" id="avertMsg">—</div>
+    <div class="avert-expire" id="avertExpire"></div>
+    <div class="avert-note">Respectez les règles de la plateforme pour éviter une suspension.</div>
+  </div>
+</div>
+
+<!-- ── COVER ── -->
+<div class="cover-photo" id="coverPhoto">
+  <img id="coverImg" src="" alt="" style="display:none;"/>
+  <button class="cover-edit-btn" onclick="document.getElementById('inputCover').click()" id="coverEditBtn" style="display:none;">📷 Modifier</button>
+  <button class="btn-suppr-cover" id="btnSupprCover" onclick="supprimerCover()">🗑 Supprimer</button>
+  <input type="file" id="inputCover" accept="image/*" style="display:none;" />
+</div>
+
+<!-- ── PROFIL ── -->
+<div class="profile-info">
+  <div class="avatar-section">
+    <div>
+      <div class="avatar-wrap">
+        <div class="avatar" id="avatarWrap" onclick="agrandirAvatar()" style="cursor:pointer;">
+          <span class="avatar-initiale" id="avatarInitiale">?</span>
+        </div>
+        <button class="avatar-edit" id="avatarEditBtn" onclick="document.getElementById('inputAvatar').click()" style="display:none;">📷</button>
+        <button class="btn-suppr-avatar" id="btnSupprAvatar" onclick="supprimerAvatar()" title="Supprimer la photo">✕</button>
+        <input type="file" id="inputAvatar" accept="image/*" style="display:none;" />
+      </div>
+    </div>
+    <div class="profile-actions">
+      <button class="btn-contact" onclick="showToast('💬 Bientôt disponible','')">💬 <span data-i18n="pro_btn_contact">Contacter</span></button>
+      <button class="btn-follow" id="followBtn" onclick="toggleFollow()">+ <span data-i18n="pro_btn_follow">Suivre</span></button>
+    </div>
+  </div>
+
+  <div class="profile-name" id="profileName">…</div>
+  <div class="profile-meta" id="profileMeta"></div>
+  <div class="profile-bio" id="profileBio">Chargement…</div>
+
+  <!-- Bouton modifier profil -->
+  <button class="btn-modifier-profil" id="btnModifier" onclick="openModal()" style="display:none;">
+    ✏️ <span data-i18n="pro_btn_modifier">Modifier mon profil</span>
+  </button>
+
+  <div class="stats-row">
+    <div class="stat-item"><div class="stat-num red">0</div><div class="stat-label">❤️ <span data-i18n="pro_stat_likes">J'aime</span></div></div>
+    <div class="stat-item"><div class="stat-num">0</div><div class="stat-label">👥 <span data-i18n="pro_stat_followers">Abonnés</span></div></div>
+    <div class="stat-item"><div class="stat-num">0</div><div class="stat-label">📸 <span data-i18n="pro_stat_posts">Posts</span></div></div>
+    <div class="stat-item"><div class="stat-num">—</div><div class="stat-label">💬 <span data-i18n="pro_stat_reviews">Avis</span></div></div>
+  </div>
+</div>
+
+<!-- ── COORDONNÉES ── -->
+<div class="section">
+  <div class="section-title"><span>📋</span> <span data-i18n="pro_coords_title">Coordonnées</span></div>
+  <div class="coords-grid">
+    <div class="coord-item"><div class="coord-circle phone">📞</div><div class="coord-text"><div class="coord-label" data-i18n="pro_coord_phone">TÉLÉPHONE</div><div class="coord-value" id="coordTel">—</div></div></div>
+    <div class="coord-item"><div class="coord-circle whatsapp">💬</div><div class="coord-text"><div class="coord-label" data-i18n="pro_coord_whatsapp">WHATSAPP</div><div class="coord-value" id="coordWa">—</div></div></div>
+    <div class="coord-item"><div class="coord-circle email">📧</div><div class="coord-text"><div class="coord-label" data-i18n="label_email">EMAIL</div><div class="coord-value" id="coordEmail">—</div></div></div>
+    <div class="coord-item"><div class="coord-circle web">🌐</div><div class="coord-text"><div class="coord-label" data-i18n="pro_coord_web">SITE WEB</div><div class="coord-value" id="coordWeb">—</div></div></div>
+    <div class="coord-item"><div class="coord-circle location">📍</div><div class="coord-text"><div class="coord-label">VILLE</div><div class="coord-value" id="coordVille">—</div></div></div>
+    <div class="coord-item"><div class="coord-circle location">📍</div><div class="coord-text"><div class="coord-label" data-i18n="pro_coord_address">ADRESSE</div><div class="coord-value" id="coordAdresse">—</div></div></div>
+    <div class="coord-item"><div class="coord-circle hours">🕐</div><div class="coord-text"><div class="coord-label" data-i18n="pro_coord_hours">HORAIRES</div><div class="coord-value" id="coordHoraires">—</div></div></div>
+  </div>
+</div>
+
+<!-- ── MAP ── -->
+<div class="map-section">
+  <div class="section-title"><span>🗺️</span> <span data-i18n="pro_location_title">Localisation</span></div>
+  <div class="map-box"><div class="map-icon">📍</div><div class="map-text" data-i18n="pro_map_view">Voir sur la carte</div><div class="map-subtext" data-i18n="pro_map_sub">Cliquez pour ouvrir Google Maps</div></div>
+  <button class="btn-directions" id="btnDirections" onclick="ouvrirItineraire()">🧭 <span data-i18n="pro_directions">Obtenir l'itinéraire</span></button>
+</div>
+
+<!-- ── MONÉTISATION ── -->
+<div class="monetize-section">
+  <div class="section-title"><span>💰</span> <span data-i18n="pro_monetize_title">Monétisation</span></div>
+  <div class="monetize-card">
+    <div class="monetize-icon">💎</div>
+    <div class="monetize-text">
+      <h3 data-i18n="pro_monetize_account">Compte Professionnel</h3>
+      <p data-i18n="pro_monetize_desc">Recevez des paiements directs via ArtiRoyce.</p>
+      <span class="monetize-badge" id="monetizeBadge">⏳ En attente de validation</span>
+    </div>
+  </div>
+  <!-- Progression vers la monétisation : visible seulement par le propriétaire du profil -->
+  <div class="monet-prog" id="monetProg">
+    <div class="mp-top"><div class="mp-titre">🚀 Objectif monétisation</div><div class="mp-total" id="mpTotal">0 / 100 k</div></div>
+    <div class="mp-sous">Points d'audience = vues + J'aime + abonnés. À 100 000, la monétisation se débloque.</div>
+    <div class="mp-piste" id="mpPiste"><div class="mp-rempli" id="mpRempli"></div><div class="mp-bulle" id="mpBulle" style="left:0%">0</div></div>
+    <div class="mp-labels" id="mpLabels"></div>
+    <div class="mp-detail">
+      <div><b id="mpVues">0</b>👁️ Vues</div>
+      <div><b id="mpLikes">0</b>❤️ J'aime</div>
+      <div><b id="mpAbonnes">0</b>👥 Abonnés</div>
+    </div>
+    <button class="mp-btn bloque" id="mpBtn">🔒 Pas encore éligible</button>
+    <div class="mp-reste" id="mpReste"></div>
+  </div>
+</div>
+
+<!-- ── PORTFOLIO ── -->
+<div class="media-section">
+  <div class="section-title"><span>🎬</span> <span data-i18n="pro_portfolio_title">Portfolio</span></div>
+  <div class="media-tabs">
+    <div class="media-tab active" id="tabPhotos" onclick="showTab('photos')">📸 <span data-i18n="pro_tab_photos">Photos</span></div>
+    <div class="media-tab" id="tabVideos" onclick="showTab('videos')">🎬 <span data-i18n="pro_tab_videos">Vidéos</span></div>
+    <div class="media-tab" id="tabAvis" onclick="showTab('avis')">⭐ <span data-i18n="pro_tab_reviews">Avis</span></div>
+  </div>
+
+  <!-- Photos -->
+  <div id="gridPhotos" class="media-grid">
+    <div class="media-item-add" onclick="ajouterMedia()">
+      <span style="font-size:28px;color:#aaa;">➕</span>
+    </div>
+  </div>
+
+  <!-- Vidéos -->
+  <div id="gridVideos" class="media-grid" style="display:none">
+    <div class="media-item-add" onclick="ajouterMedia()">
+      <span style="font-size:28px;color:#aaa;">➕</span>
+    </div>
+  </div>
+
+  <!-- Avis -->
+  <div id="gridAvis" style="display:none;padding:20px 16px 16px;text-align:center;color:#bbb;font-size:13px;font-weight:600;">
+    ⭐ <span data-i18n="pro_no_reviews">Aucun avis pour le moment</span>
+  </div>
+</div>
+
+<!-- ── HISTORIQUE DES PHOTOS DE PROFIL — visible par tous, modifiable par le propriétaire uniquement ── -->
+<div class="section">
+  <div class="section-title"><span>🖼️</span> <span data-i18n="pv_history_title">Historique des photos de profil</span></div>
+  <div id="historyContent">
+    <div class="history-empty" data-i18n="pv_history_empty">Aucun changement de photo pour le moment.</div>
+  </div>
+</div>
+
+<!-- ── HISTORIQUE DES PUBLICATIONS D'ACTUALITÉS ──
+     ⚠️ EMPLACEMENT VIDE POUR L'INSTANT : actualite_v1.html n'enregistre
+     encore aucune publication dans Firebase (maquette visuelle uniquement).
+     À connecter plus tard : remplacer le contenu de #newsHistoryContent
+     par une vraie liste des publications de ce profil, une fois que
+     actualite_v1.html sauvegardera réellement les posts (ex: collection
+     'publications' avec un champ auteurUid). Ne pas oublier alors
+     d'appliquer la même règle de visibilité que l'historique des photos :
+     visible par tous, modifiable/supprimable par le propriétaire uniquement. ── -->
+<div class="section">
+  <div class="section-title"><span>📰</span> <span data-i18n="pro_news_history_title">Historique des publications</span></div>
+  <div id="newsHistoryContent">
+    <div class="history-empty" data-i18n="pro_news_history_empty">Aucune publication pour le moment.</div>
+  </div>
+</div>
+
+<!-- ── MENU CONTEXTUEL MEDIA ── -->
+<div class="media-menu-overlay" id="mediaMenuOverlay" onclick="closeMediaMenu()">
+  <div class="media-menu-sheet" onclick="event.stopPropagation()">
+    <img class="media-menu-preview" id="menuPreviewImg" src="" alt="" style="display:none"/>
+    <video class="media-menu-preview-vid" id="menuPreviewVid" src="" muted style="display:none"></video>
+    <div class="media-menu-handle"></div>
+    <div class="media-menu-opt" onclick="menuUtiliserCouverture()">
+      <span class="opt-icon">🖼️</span><span class="opt-text">Utiliser comme photo de couverture</span>
+    </div>
+    <div class="media-menu-opt" onclick="menuPartager()">
+      <span class="opt-icon">🔗</span><span class="opt-text">Partager</span>
+    </div>
+    <div class="media-menu-opt" onclick="menuTelecharger()">
+      <span class="opt-icon">⬇️</span><span class="opt-text">Enregistrer sur le téléphone</span>
+    </div>
+    <div class="media-menu-opt danger" onclick="menuSupprimer()">
+      <span class="opt-icon">🗑️</span><span class="opt-text">Supprimer</span>
+    </div>
+    <button class="media-menu-cancel" onclick="closeMediaMenu()">Annuler</button>
+  </div>
+</div>
+
+<!-- ── FULLSCREEN VIEWER ── -->
+<div class="fullscreen-viewer" id="fullscreenViewer" onclick="fermerFullscreenViewer()">
+  <button class="fv-close" onclick="event.stopPropagation();fermerFullscreenViewer()">✕</button>
+  <img id="fvImg" src="" style="display:none"/>
+  <video id="fvVid" src="" controls style="display:none"></video>
+</div>
+
+<!-- ── DÉCONNEXION ── -->
+<div class="logout-section">
+  <button class="btn-logout" onclick="deconnexion()">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="margin-right:6px;"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+    Se déconnecter
+  </button>
+  <a href="supprimer-compte.html" id="lienSupprCompte" style="display:none;text-align:center;margin-top:14px;font-size:13px;font-weight:700;color:#999;text-decoration:underline">Supprimer mon compte</a>
+</div>
+<div class="bottom-space"></div>
+
+<script type="module">
+  // Retour intelligent : si on est arrivé depuis une autre page du site (fil-presse,
+  // offre...) via un clic sur un profil, on revient en arrière avec l'historique du
+  // navigateur — ce qui restaure aussi le défilement et l'état (ex: commentaires
+  // ouverts) là où on était. Sinon (lien direct, nouvel onglet), on va à l'accueil.
+  window.__retourIntelligent = function(e){
+    const memeSite = document.referrer && document.referrer.indexOf(window.location.host) !== -1;
+    if(memeSite && window.history.length > 1){
+      e.preventDefault();
+      window.history.back();
+      return false;
+    }
+    return true;
+  };
+
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+  import { getAuth, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
+  import { getFirestore, doc, getDoc, updateDoc, arrayUnion, increment, serverTimestamp, collection, getDocs, query, orderBy, where, setDoc, deleteDoc, addDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+
+  const firebaseConfig = {
+    apiKey: "AIzaSyBS_6CJN7Fu50pMu98sjuRxQetUcLu9l9w",
+    authDomain: "artiroyce-f42e4.firebaseapp.com",
+    projectId: "artiroyce-f42e4",
+    storageBucket: "artiroyce-f42e4.firebasestorage.app",
+    messagingSenderId: "588140774605",
+    appId: "1:588140774605:web:b69cf8740c2fe5f1d59584"
+  };
+
+  const app  = initializeApp(firebaseConfig);
+  const auth = getAuth(app);
+  const db   = getFirestore(app);
+
+  let currentUser  = null;
+  let userData     = null;
+  let profileUid   = null;
+  let isOwnProfile = true;
+  const T = () => (typeof TRANSLATIONS !== 'undefined' && typeof currentLang !== 'undefined' && TRANSLATIONS[currentLang]) ? TRANSLATIONS[currentLang] : {};
+
+  window.showToast = function(msg, type = '') {
+    const t = document.getElementById('toast');
+    t.textContent = msg; t.className = 'toast show ' + type;
+    setTimeout(() => t.className = 'toast', 2800);
+  };
+
+  function hideLoading() {
+    const s = document.getElementById('loadingScreen');
+    s.classList.add('hidden');
+    setTimeout(() => s.style.display = 'none', 300);
+  }
+
+  window.forceLogout = async () => { try { await signOut(auth); } catch(e) {} window.location.href = 'connexion.html'; };
+  window.deconnexion = window.forceLogout;
+
+  const timeoutId = setTimeout(() => {
+    hideLoading();
+    document.getElementById('errorMsgText').textContent = 'Délai dépassé. Vérifiez votre connexion.';
+    document.getElementById('errorScreen').classList.add('show');
+  }, 5000);
+
+  onAuthStateChanged(auth, async (user) => {
+    if (!user) { clearTimeout(timeoutId); window.location.href = 'connexion.html'; return; }
+    currentUser = user;
+
+    const params = new URLSearchParams(window.location.search);
+    const uidFromUrl = params.get('uid') || params.get('id');
+    profileUid   = uidFromUrl || user.uid;
+    isOwnProfile = !uidFromUrl || uidFromUrl === user.uid;
+    // Forcer isOwnProfile si pas de paramètre dans l'URL
+    if (!uidFromUrl) isOwnProfile = true;
+
+    try {
+      const snap = await getDoc(doc(db, 'utilisateurs', profileUid));
+      clearTimeout(timeoutId);
+
+      if (!snap.exists()) { hideLoading(); return; }
+
+      userData = snap.data();
+
+      // ✅ GARDE-FOU CRITIQUE : cette page est réservée aux professionnels.
+      // Si la personne consultée (soi-même ou via ?uid=) est un visiteur,
+      // on redirige immédiatement — jamais un visiteur ne doit apparaître
+      // avec le gabarit "Professionnel vérifié" (risque de confiance/arnaque).
+      if (userData.role === 'visiteur') {
+        const suffixe = uidFromUrl ? ('?uid=' + encodeURIComponent(uidFromUrl)) : '';
+        window.location.href = 'profil_visiteur.html' + suffixe;
+        return;
+      }
+
+      const statut    = userData.statut    || 'en_attente';
+      const kycStatut = userData.kycStatut || 'non_soumis';
+      // Mon compte n'est pas encore vérifié : pas d'entrée dans l'application,
+      // donc pas de bouton « Retour » vers l'Accueil (seulement Se déconnecter).
+      // « Supprimer mon compte » : seulement sur MON profil.
+      { const ls = document.getElementById('lienSupprCompte'); if (ls) ls.style.display = isOwnProfile ? 'block' : 'none'; }
+      if (isOwnProfile && statut !== 'verifie') {
+        const rb = document.querySelector('.back-btn'); if (rb) rb.style.visibility = 'hidden';
+      }
+      const prenom    = userData.prenom    || '';
+      const nom       = userData.nom       || '';
+      const metier    = userData.metier    || '';
+      const initiale  = (prenom || nom || '?')[0].toUpperCase();
+
+      // ── Données ──
+      document.getElementById('profileName').textContent    = `${prenom} ${nom}`.trim();
+      document.getElementById('avatarInitiale').textContent = initiale;
+      document.getElementById('coordTel').textContent       = userData.telephone || '—';
+      document.getElementById('coordEmail').textContent     = userData.email     || user.email || '—';
+      document.getElementById('coordWa').textContent        = userData.whatsapp  || userData.telephone || '—';
+      document.getElementById('coordWeb').textContent       = userData.siteWeb   || '—';
+      document.getElementById('coordAdresse').textContent   = userData.adresse   || '—';
+      document.getElementById('coordVille').textContent     = userData.ville     || '—';
+      document.getElementById('coordHoraires').textContent  = userData.horaires  || '—';
+      document.getElementById('profileBio').textContent     = userData.bio || 'Professionnel vérifié sur ArtiRoyce.';
+      renderHistoryPro();
+      // Vie privée : e-mail et monétisation pour le propriétaire seul ; téléphone public/privé à son choix.
+      if (window.ArViePrivee) ArViePrivee.appliquer({
+        estMoi: isOwnProfile, donnees: userData,
+        enregistrer: (champs) => updateDoc(doc(db, 'utilisateurs', currentUser.uid), champs),
+        toast: (m) => window.showToast && window.showToast(m, 'success')
+      });
+      chargerStatistiques();
+      compterVisiteProfil();
+
+      // ── Charger photos existantes ──
+      if (userData.photoAvatar) {
+        document.getElementById('avatarWrap').innerHTML =
+          `<img src="${userData.photoAvatar}" alt="avatar" style="width:100%;height:100%;object-fit:cover;border-radius:50%;"/>`;
+        if (isOwnProfile) document.getElementById('btnSupprAvatar').classList.add('visible');
+      }
+      if (userData.photoCover) {
+        const coverPhoto = document.getElementById('coverPhoto');
+        coverPhoto.style.backgroundImage = `url(${userData.photoCover})`;
+        coverPhoto.style.backgroundSize = 'cover';
+        coverPhoto.style.backgroundPosition = 'center';
+        const ci = document.getElementById('coverImg');
+        if (ci) { ci.src = userData.photoCover; ci.style.display = 'block'; }
+        if (isOwnProfile) document.getElementById('btnSupprCover').classList.add('visible');
+      }
+
+      // ── Bouton modifier (seulement sur son propre profil) ──
+      if (isOwnProfile) {
+        document.getElementById('btnModifier').style.display = 'flex';
+      }
+      // Changer la couverture / la photo : seulement sur son propre profil.
+      document.getElementById('coverEditBtn').style.display = isOwnProfile ? '' : 'none';
+      document.getElementById('avatarEditBtn').style.display = isOwnProfile ? 'flex' : 'none';
+
+      // ── Badge statut + métier ──
+      const meta = document.getElementById('profileMeta');
+      ['bannerNew','bannerWaiting','bannerRejected','bannerVerified']
+        .forEach(id => document.getElementById(id).classList.remove('show'));
+
+      // Compte suspendu
+      if (statut === 'gele') {
+        meta.innerHTML = `<span class="suspended-badge">❄️ Compte suspendu</span>`;
+        if (isOwnProfile) {
+          document.querySelector('.kyc-banner-new')?.remove();
+          const banner = document.createElement('div');
+          banner.style.cssText = 'background:#333;color:#fff;padding:16px;text-align:center;';
+          banner.innerHTML = '<h3 style="font-size:15px;margin-bottom:6px;">❄️ Compte suspendu</h3><p style="font-size:12px;color:#ccc;">Votre compte a été suspendu. Contactez le support ArtiRoyce.</p>';
+          document.querySelector('.cover-photo').before(banner);
+        }
+      } else if (statut === 'verifie') {
+        let metaHtml = `
+          <span class="verified-badge-new">
+            <span class="badge-icon">
+              <svg width="14" height="14" viewBox="0 0 32 32" fill="none">
+                <path d="M16 2L19.5 7.5L26 6L24.5 12.5L30 16L24.5 19.5L26 26L19.5 24.5L16 30L12.5 24.5L6 26L7.5 19.5L2 16L7.5 12.5L6 6L12.5 7.5L16 2Z" fill="#27a945"/>
+                <path d="M11 16L14.5 19.5L21 13" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </span>
+            Vérifié
+          </span>`;
+        if (metier) {
+          metaHtml += `<span class="profile-metier green">🔨 ${metier}</span>`;
+        } else {
+          metaHtml += `<span class="profile-category" style="font-size:13px;color:#555;font-weight:600;">Professionnel vérifié</span>`;
+        }
+        meta.innerHTML = metaHtml;
+        // Bandeau « Profil vérifié et visible ! » : message pour le propriétaire seulement.
+        if (isOwnProfile) document.getElementById('bannerVerified').classList.add('show');
+
+      } else if (kycStatut === 'non_soumis') {
+        let metaHtml = `<span class="pending-badge">⏳ KYC requis</span>`;
+        if (metier) metaHtml += `<span class="profile-metier">🔨 ${metier}</span>`;
+        else metaHtml += `<span style="font-size:13px;color:#555;font-weight:600;">Professionnel</span>`;
+        meta.innerHTML = metaHtml;
+        if (isOwnProfile) document.getElementById('bannerNew').classList.add('show');
+
+      } else if (kycStatut === 'en_attente') {
+        let metaHtml = `<span class="pending-badge">⏳ Vérification en cours</span>`;
+        if (metier) metaHtml += `<span class="profile-metier">🔨 ${metier}</span>`;
+        meta.innerHTML = metaHtml;
+        if (isOwnProfile) document.getElementById('bannerWaiting').classList.add('show');
+
+      } else if (kycStatut === 'rejete') {
+        let metaHtml = `<span class="rejected-badge">❌ KYC rejeté</span>`;
+        if (metier) metaHtml += `<span class="profile-metier">🔨 ${metier}</span>`;
+        meta.innerHTML = metaHtml;
+        if (isOwnProfile) {
+          document.getElementById('bannerRejected').classList.add('show');
+          const raison = userData.kycRaisonRejet || 'Aucune raison précisée.';
+          document.getElementById('rejectReasonText').textContent = raison;
+        }
+      }
+
+      // ── Avertissement admin avec expiration automatique ──
+      if (isOwnProfile && userData.avertissement && userData.avertissementExpire) {
+        const expireDate = new Date(userData.avertissementExpire);
+        const maintenant = new Date();
+        if (maintenant < expireDate) {
+          // Avertissement encore actif
+          const joursRestants = Math.ceil((expireDate - maintenant) / (1000 * 60 * 60 * 24));
+          document.getElementById('avertMsg').textContent = userData.avertissement;
+          document.getElementById('avertExpire').textContent =
+            `⏱ Se termine dans ${joursRestants} jour${joursRestants > 1 ? 's' : ''}`;
+          document.getElementById('bannerAvertissement').classList.add('show');
+        } else {
+          // Avertissement expiré — on l'efface de Firebase automatiquement
+          try {
+            await updateDoc(doc(db, 'utilisateurs', profileUid), {
+              avertissement: '', avertissementExpire: '', avertissementJours: 0
+            });
+          } catch(e) {}
+        }
+      }
+
+      // ── Vérification signalements automatique ──
+      const nbSignalements = userData.signalements || 0;
+      if (nbSignalements >= 10 && statut !== 'gele' && statut !== 'verifie') {
+        await updateDoc(doc(db, 'utilisateurs', profileUid), { statut: 'gele' });
+      }
+
+      // ── CHARGER LE PORTFOLIO ──
+      chargerPortfolio(profileUid, isOwnProfile);
+
+      hideLoading();
+
+    } catch (err) {
+      clearTimeout(timeoutId);
+      hideLoading();
+      showToast('⚠ Erreur : ' + err.message, 'error-t');
+    }
+  });
+
+  // ── MODALE MODIFIER PROFIL ──
+  window.openModal = function() {
+    if (!userData) return;
+    document.getElementById('editNom').textContent  = `${userData.prenom || ''} ${userData.nom || ''}`.trim();
+    document.getElementById('editPaysVerrouille').textContent     = userData.pays            || '—';
+    document.getElementById('editVilleVerrouillee').textContent   = userData.villeInscription || '—';
+    document.getElementById('editMetier').value  = userData.metier   || '';
+    document.getElementById('editBio').value     = userData.bio      || '';
+    document.getElementById('editWhatsapp').value= userData.whatsapp || '';
+    document.getElementById('editAdresse').value = userData.adresse  || '';
+    document.getElementById('editVille').value   = userData.ville    || '';
+    document.getElementById('editHoraires').value= userData.horaires || '';
+    document.getElementById('editSiteWeb').value = userData.siteWeb  || '';
+    document.getElementById('modalModifier').classList.add('open');
+  };
+
+  window.closeModal = function() { document.getElementById('modalModifier').classList.remove('open'); };
+
+  window.saveProfile = async function() {
+    if (!currentUser) return;
+    const metier   = document.getElementById('editMetier').value.trim();
+    const bio      = document.getElementById('editBio').value.trim();
+    const whatsapp = document.getElementById('editWhatsapp').value.trim();
+    const adresse  = document.getElementById('editAdresse').value.trim();
+    const ville    = document.getElementById('editVille').value.trim();
+    const horaires = document.getElementById('editHoraires').value.trim();
+    const siteWeb  = document.getElementById('editSiteWeb').value.trim();
+
+    try {
+      await updateDoc(doc(db, 'utilisateurs', currentUser.uid), {
+        metier, bio, whatsapp, adresse, ville, horaires, siteWeb
+      });
+      // Mettre à jour localement
+      userData = { ...userData, metier, bio, whatsapp, adresse, ville, horaires, siteWeb };
+      document.getElementById('coordVille').textContent = ville || '—';
+
+      // Mettre à jour l'affichage
+      document.getElementById('profileBio').textContent = bio || 'Professionnel vérifié sur ArtiRoyce.';
+      document.getElementById('coordWa').textContent    = whatsapp || (userData.telephonePrive ? '🔒 Privé' : userData.telephone) || '—';
+      document.getElementById('coordAdresse').textContent = adresse || '—';
+      document.getElementById('coordHoraires').textContent = horaires || '—';
+      document.getElementById('coordWeb').textContent   = siteWeb || '—';
+
+      // Mettre à jour le badge métier
+      if (metier) {
+        const metierSpan = document.querySelector('.profile-metier');
+        if (metierSpan) metierSpan.textContent = '🔨 ' + metier;
+      }
+
+      closeModal();
+      showToast('✅ Profil mis à jour !', 'success');
+    } catch(e) {
+      showToast('⚠ Erreur : ' + e.message, 'error-t');
+    }
+  };
+
+  // ── SIGNALEMENT ──
+  window.openSignal  = () => document.getElementById('signalOverlay').classList.add('open');
+  window.closeSignal = () => {
+    document.getElementById('signalOverlay').classList.remove('open');
+    annulerSelectionRaisonPro();
+  };
+
+  let raisonSelectionneePro = null;
+
+  window.selectionnerRaisonPro = (raison, el) => {
+    raisonSelectionneePro = raison;
+    document.querySelectorAll('.signal-option').forEach(o => o.classList.remove('selected'));
+    el.classList.add('selected');
+    document.getElementById('signalConfirmRaison').textContent = raison;
+    document.getElementById('signalConfirmZone').classList.add('show');
+  };
+
+  window.annulerSelectionRaisonPro = () => {
+    raisonSelectionneePro = null;
+    document.querySelectorAll('.signal-option').forEach(o => o.classList.remove('selected'));
+    document.getElementById('signalConfirmZone').classList.remove('show');
+  };
+
+  window.envoyerSignalementPro = async function() {
+    if (!currentUser) { showToast('⚠ Connectez-vous pour signaler.', 'error-t'); return; }
+    if (isOwnProfile) { showToast('⚠ Vous ne pouvez pas vous signaler vous-même.', 'error-t'); closeSignal(); return; }
+    if (!raisonSelectionneePro) return;
+
+    try {
+      await updateDoc(doc(db, 'utilisateurs', profileUid), {
+        signalements: increment(1),
+        signalementsDetails: arrayUnion({
+          raison: raisonSelectionneePro,
+          signalePar: currentUser.uid,
+          date: new Date().toISOString()
+        })
+      });
+      closeSignal();
+      showToast('✅ Signalement envoyé. Merci !', 'success');
+    } catch(e) {
+      showToast('⚠ Erreur lors du signalement.', 'error-t');
+    }
+  };
+
+  window.toggleFollow = () => {
+    const b = document.getElementById('followBtn');
+    const f = b.classList.toggle('following');
+    b.textContent = f ? '✓ Abonné' : '+ Suivre';
+  };
+
+  // ══════════════════════════════════════
+  // PHOTO DE PROFIL (AVATAR)
+  // ══════════════════════════════════════
+  // ══════════════════════════════════════
+  // COMPRESSION IMAGE
+  // ══════════════════════════════════════
+  function compresserImage(file, maxSize, qualite) {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onerror = () => reject(new Error('Lecture échouée'));
+      reader.onload = (e) => {
+        const img = new Image();
+        img.onerror = () => reject(new Error('Image invalide'));
+        img.onload = () => {
+          const canvas = document.createElement('canvas');
+          let w = img.width, h = img.height;
+          if (w > h) { if (w > maxSize) { h = Math.round(h * maxSize / w); w = maxSize; } }
+          else { if (h > maxSize) { w = Math.round(w * maxSize / h); h = maxSize; } }
+          canvas.width = w; canvas.height = h;
+          canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+          resolve(canvas.toDataURL('image/jpeg', qualite));
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    });
+  }
+
+  // ══════════════════════════════════════
+  // PHOTO AVATAR — listener direct
+  // ══════════════════════════════════════
+  // ══════════════════════════════════════
+  // HISTORIQUE DES PHOTOS DE PROFIL
+  // Visible par tout le monde, modifiable/supprimable par le propriétaire uniquement
+  // ══════════════════════════════════════
+  const DELAI_SUPPRESSION_JOURS_PRO = 15;
+
+  function formatHistoryDatePro(iso) {
+    try { return new Date(iso).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' }); }
+    catch(e) { return ''; }
+  }
+
+  function purgerHistoriqueExpirePro() {
+    if (!Array.isArray(userData.photoHistory)) return false;
+    const maintenant = Date.now();
+    const avant = userData.photoHistory.length;
+    userData.photoHistory = userData.photoHistory.filter(h => {
+      if (!h.deletedAt) return true;
+      const joursEcoules = (maintenant - new Date(h.deletedAt).getTime()) / (1000*60*60*24);
+      return joursEcoules < DELAI_SUPPRESSION_JOURS_PRO;
+    });
+    return userData.photoHistory.length !== avant;
+  }
+
+  async function sauvegarderHistoriquePro() {
+    if (!isOwnProfile) return;
+    await updateDoc(doc(db, 'utilisateurs', profileUid), { photoHistory: userData.photoHistory });
+  }
+
+  window.supprimerPhotoDefinitivementPro = async (index) => {
+    if (!isOwnProfile) return;
+    if (!confirm('Supprimer cette photo définitivement ? Cette action est irréversible.')) return;
+    userData.photoHistory.splice(index, 1);
+    await sauvegarderHistoriquePro();
+    renderHistoryPro();
+    showToast('🗑️ Photo supprimée définitivement.', 'success');
+  };
+
+  window.supprimerPhotoTemporairementPro = async (index) => {
+    if (!isOwnProfile) return;
+    userData.photoHistory[index].deletedAt = new Date().toISOString();
+    await sauvegarderHistoriquePro();
+    renderHistoryPro();
+    showToast('🗑️ Photo supprimée (restaurable 15 jours).', 'success');
+  };
+
+  window.restaurerPhotoPro = async (index) => {
+    if (!isOwnProfile) return;
+    delete userData.photoHistory[index].deletedAt;
+    await sauvegarderHistoriquePro();
+    renderHistoryPro();
+    showToast('↩️ Photo restaurée.', 'success');
+  };
+
+  function renderHistoryPro() {
+    const el = document.getElementById('historyContent');
+    if (!el || !userData) return;
+    const purged = purgerHistoriqueExpirePro();
+    if (purged) sauvegarderHistoriquePro();
+    const history = Array.isArray(userData.photoHistory) ? userData.photoHistory : [];
+    const t = T();
+    const avatarActuel = userData.photoAvatar || '';
+    const actuelleDansHisto = !!avatarActuel && history.some(h => h.url === avatarActuel);
+    // Photo actuelle d'avant ce système (absente de l'historique) : affichée en premier.
+    const vignetteActuelle = (avatarActuel && !actuelleDansHisto)
+      ? `<div class="history-item"><div class="history-thumb" onclick="ouvrirHistoPro(-1)"><img src="${avatarActuel}" alt="photo actuelle"/></div><div class="history-actuelle">Photo actuelle</div></div>`
+      : '';
+    if (history.length === 0 && !vignetteActuelle) {
+      el.innerHTML = `<div class="history-empty">${t.pv_history_empty || 'Aucun changement de photo pour le moment.'}</div>`;
+      return;
+    }
+    const changedLabel = t.pv_history_changed || 'Photo changée le';
+    const permLabel = t.pv_history_delete_perm || '✕ Définitif';
+    const tempLabel = t.pv_history_delete_temp || '🗑️ 15j';
+    const restoreLabel = t.pv_history_restore || '↩️ Restaurer';
+    const untilLabel = t.pv_history_deleted_until || 'Suppression définitive le';
+    el.innerHTML = `<div class="history-grid">` + vignetteActuelle + history.map((h, i) => {
+      const estSupprimee = !!h.deletedAt;
+      if (!isOwnProfile && h.prive) return ''; // photo privée : visible seulement par son propriétaire
+      let actionsHtml = '';
+      let noteHtml = '';
+      if (isOwnProfile) {
+        if (estSupprimee) {
+          const dateLimite = new Date(new Date(h.deletedAt).getTime() + DELAI_SUPPRESSION_JOURS_PRO*24*60*60*1000);
+          noteHtml = `<div class="history-deleted-note">${untilLabel} ${formatHistoryDatePro(dateLimite.toISOString())}</div>`;
+          actionsHtml = `
+            <button class="history-btn" onclick="restaurerPhotoPro(${i})">${restoreLabel}</button>
+            <button class="history-btn perm" onclick="supprimerPhotoDefinitivementPro(${i})">${permLabel}</button>`;
+        } else {
+          actionsHtml = `
+            <button class="history-btn" onclick="supprimerPhotoTemporairementPro(${i})">${tempLabel}</button>
+            <button class="history-btn perm" onclick="supprimerPhotoDefinitivementPro(${i})">${permLabel}</button>`;
+        }
+      } else if (estSupprimee) {
+        return ''; // les visiteurs ne voient jamais les photos supprimées d'un autre
+      }
+      return `
+      <div class="history-item ${estSupprimee ? 'deleted' : ''}">
+        <div class="history-thumb" style="position:relative" ${estSupprimee ? '' : `onclick="ouvrirHistoPro(${i})"`}><img src="${h.url}" alt="photo de profil"/>${h.prive ? '<span class="history-prive">🔒</span>' : ''}</div>
+        ${h.url === avatarActuel ? '<div class="history-actuelle">Photo actuelle</div>' : ''}
+        <div class="history-date">${changedLabel}<br>${formatHistoryDatePro(h.date)}</div>
+        ${noteHtml}
+        <div class="history-actions">${actionsHtml}</div>
+      </div>`;
+    }).join('') + `</div>`;
+  }
+
+  // Changement de photo : ouvre l'écran « Aperçu de la photo de profil »
+  // (commentaire, Public/Privé, pages où publier) — voir photo-profil.js.
+  document.getElementById('inputAvatar').addEventListener('change', function() {
+    if (!currentUser || !isOwnProfile) return;
+    const file = this.files[0];
+    this.value = '';
+    if (!file) return;
+    if (!window.PhotoProfil) { showToast('⚠ Rechargez la page puis réessayez.', 'error-t'); return; }
+    window.PhotoProfil.ouvrirApercu(file, {
+      uid: currentUser.uid,
+      userData: userData,
+      toast: (m, t) => showToast(m, t === 'ok' ? 'success' : (t === 'err' ? 'error-t' : 'warning')),
+      onFait: (petite) => {
+        document.getElementById('avatarWrap').innerHTML =
+          `<img src="${petite}" style="width:100%;height:100%;object-fit:cover;border-radius:50%;display:block;"/>`;
+        document.getElementById('btnSupprAvatar').classList.add('visible');
+        renderHistoryPro();
+      }
+    });
+  });
+
+  // ══════════════════════════════════════
+  // PHOTO COVER — listener direct
+  // ══════════════════════════════════════
+  document.getElementById('inputCover').addEventListener('change', async function() {
+    if (!currentUser || !isOwnProfile) return;
+    const file = this.files[0];
+    if (!file) return;
+    showToast('⏳ Compression…', 'warning');
+    try {
+      const b64 = await compresserImage(file, 600, 0.45);
+      await updateDoc(doc(db, 'utilisateurs', currentUser.uid), { photoCover: b64 });
+      const cp = document.getElementById('coverPhoto');
+      cp.style.backgroundImage = `url(${b64})`;
+      cp.style.backgroundSize = 'cover';
+      cp.style.backgroundPosition = 'center';
+      const ci = document.getElementById('coverImg');
+      if (ci) { ci.src = b64; ci.style.display = 'block'; }
+      if (isOwnProfile) document.getElementById('btnSupprCover').classList.add('visible');
+      showToast('✅ Couverture mise à jour !', 'success');
+    } catch(e) { showToast('⚠ Erreur : ' + e.message, 'error-t'); }
+    this.value = '';
+  });
+
+  // ══════════════════════════════════════
+  // GÉOLOCALISATION — GOOGLE MAPS
+  // ══════════════════════════════════════
+  window.ouvrirItineraire = function() {
+    const adresse = userData?.adresse || '';
+    if (!adresse || adresse === '—') {
+      showToast('⚠ Adresse non renseignée par le professionnel.', 'error-t');
+      return;
+    }
+    const adresseEncodee = encodeURIComponent(adresse);
+    // Ouvrir Google Maps avec itinéraire depuis position actuelle
+    window.open(`https://www.google.com/maps/dir/?api=1&destination=${adresseEncodee}`, '_blank');
+  };
+
+  // ══════════════════════════════════════
+  // SUPPRIMER PHOTO AVATAR
+  // ══════════════════════════════════════
+  window.supprimerAvatar = async function() {
+    if (!currentUser || !isOwnProfile) return;
+    if (!confirm('Supprimer la photo de profil ?')) return;
+    try {
+      await updateDoc(doc(db, 'utilisateurs', currentUser.uid), { photoAvatar: '' });
+      const avatarWrap = document.getElementById('avatarWrap');
+      const initiale = (userData.prenom || userData.nom || '?')[0].toUpperCase();
+      avatarWrap.innerHTML = `<span class="avatar-initiale" id="avatarInitiale">${initiale}</span>`;
+      document.getElementById('btnSupprAvatar').classList.remove('visible');
+      showToast('✅ Photo de profil supprimée', 'success');
+    } catch(e) { showToast('⚠ Erreur : ' + e.message, 'error-t'); }
+  };
+
+  // ══════════════════════════════════════
+  // SUPPRIMER PHOTO COVER
+  // ══════════════════════════════════════
+  window.supprimerCover = async function() {
+    if (!currentUser || !isOwnProfile) return;
+    if (!confirm('Supprimer la photo de couverture ?')) return;
+    try {
+      await updateDoc(doc(db, 'utilisateurs', currentUser.uid), { photoCover: '' });
+      const cp = document.getElementById('coverPhoto');
+      cp.style.backgroundImage = '';
+      const ci = document.getElementById('coverImg');
+      if (ci) { ci.src = ''; ci.style.display = 'none'; }
+      document.getElementById('btnSupprCover').classList.remove('visible');
+      showToast('✅ Photo de couverture supprimée', 'success');
+    } catch(e) { showToast('⚠ Erreur : ' + e.message, 'error-t'); }
+  };
+
+  // Visionneuse plein écran : on glisse pour voir les anciennes photos de profil.
+  window.ouvrirHistoPro = function(idx) {
+    if (!window.PhotoProfil || !userData) return;
+    const liste = window.PhotoProfil.listeVisible(userData, isOwnProfile);
+    const k = liste.findIndex(e => e.idx === idx);
+    window.PhotoProfil.ouvrirVisionneuse(liste, k < 0 ? 0 : k, profileUid);
+  };
+
+
+  // ══════════════════════════════════════
+  // STATISTIQUES RÉELLES + PROGRESSION MONÉTISATION
+  // J'aime  = réactions reçues (Accueil + Actualités + Offres + Fil Presse)
+  // Abonnés = personnes qui suivent ce profil (collection « abonnements »)
+  // Posts   = publications actives (Actualités + Offres + Fil Presse)
+  // Vues    = vues sur l'Accueil + visites du profil
+  // Points d'audience = vues + J'aime + abonnés → objectif 100 000.
+  // ══════════════════════════════════════
+  const OBJECTIF_MONET = 100000;
+  const fmtNb = n => n >= 1e6 ? (n/1e6).toFixed(n >= 1e7 ? 0 : 1).replace('.0','') + ' M'
+                  : n >= 1e3 ? (n/1e3).toFixed(n >= 1e4 ? 0 : 1).replace('.0','') + ' k' : String(n);
+  const fmtLong = n => n.toLocaleString('fr-FR');
+
+  // Une visite de profil = 1 vue (jamais la sienne, au plus une fois par jour et par visiteur).
+  function compterVisiteProfil() {
+    if (isOwnProfile || !profileUid || !currentUser) return;
+    const cle = 'vueProfil_' + currentUser.uid + '_' + profileUid;
+    try {
+      const der = +localStorage.getItem(cle) || 0;
+      if (Date.now() - der < 24*3600*1000) return;
+      localStorage.setItem(cle, String(Date.now()));
+    } catch (e) {}
+    updateDoc(doc(db, 'utilisateurs', profileUid), { vuesProfilTotal: increment(1) }).catch(() => {});
+  }
+
+  async function compterDocs(col, champ, uid) {
+    try { return (await getDocs(query(collection(db, col), where(champ, '==', uid)))).docs; }
+    catch (e) { console.warn('Statistiques ' + col + ' indisponibles :', e); return []; }
+  }
+
+  async function chargerStatistiques() {
+    if (!profileUid || !userData) return;
+    const [pubs, offres, presse, abonnes] = await Promise.all([
+      compterDocs('publications', 'auteurUid', profileUid),
+      compterDocs('offres', 'auteurUid', profileUid),
+      compterDocs('fil_presse', 'uid', profileUid),
+      compterDocs('abonnements', 'followed', profileUid)
+    ]);
+    const pubsActives = pubs.filter(d => !d.data().corbeille);
+    const offresActives = offres.filter(d => !d.data().corbeille);
+    const presseActives = presse.filter(d => !d.data().deletedAt);
+
+    // Fil Presse : les réactions sont rangées dans une sous-liste de chaque publication.
+    let likesPresse = 0;
+    await Promise.all(presseActives.map(async d => {
+      try { likesPresse += (await getDocs(collection(db, 'fil_presse', d.id, 'reactions'))).size; } catch (e) {}
+    }));
+    const likes = (userData.likesAccueil || 0)
+      + pubsActives.reduce((s, d) => s + (d.data().likes || 0), 0)
+      + offresActives.reduce((s, d) => s + (d.data().likes || 0), 0)
+      + likesPresse;
+    const nbAbonnes = new Set(abonnes.map(d => d.data().follower).filter(Boolean)).size;
+    const nbPosts = pubsActives.length + offresActives.length + presseActives.length;
+    const vues = (userData.vuesAccueil || 0) + (userData.vuesProfilTotal || 0);
+
+    const nums = document.querySelectorAll('.stats-row .stat-num');
+    if (nums[0]) nums[0].textContent = fmtNb(likes);
+    if (nums[1]) nums[1].textContent = fmtNb(nbAbonnes);
+    if (nums[2]) nums[2].textContent = fmtNb(nbPosts);
+
+    if (isOwnProfile) afficherProgressionMonet(vues, likes, nbAbonnes);
+  }
+
+  function afficherProgressionMonet(vues, likes, abonnes) {
+    const total = vues + likes + abonnes;
+    const pct = Math.min(100, total / OBJECTIF_MONET * 100);
+    const box = document.getElementById('monetProg');
+    if (!box) return;
+    box.classList.add('show');
+
+    // Repères tous les 10 000, allumés en vert une fois atteints.
+    const piste = document.getElementById('mpPiste'), lab = document.getElementById('mpLabels');
+    piste.querySelectorAll('.mp-tick').forEach(t => t.remove());
+    let html = '';
+    for (let k = 1; k <= 10; k++) {
+      const pos = k * 10;
+      if (k < 10) { const t = document.createElement('div'); t.className = 'mp-tick'; t.style.left = pos + '%'; piste.appendChild(t); }
+      if (k % 2 === 0) html += '<span class="' + (total >= k * 10000 ? 'ok' : '') + '" style="left:' + Math.min(pos, 96) + '%">' + (k * 10) + 'k</span>';
+    }
+    lab.innerHTML = html;
+
+    document.getElementById('mpVues').textContent = fmtNb(vues);
+    document.getElementById('mpLikes').textContent = fmtNb(likes);
+    document.getElementById('mpAbonnes').textContent = fmtNb(abonnes);
+    document.getElementById('mpTotal').textContent = fmtNb(total) + ' / 100 k';
+    const bulle = document.getElementById('mpBulle');
+    bulle.textContent = fmtNb(total);
+    // Petit délai pour que la barre se remplisse en glissant.
+    setTimeout(() => {
+      document.getElementById('mpRempli').style.width = pct + '%';
+      bulle.style.left = Math.max(6, Math.min(94, pct)) + '%';
+    }, 150);
+
+    const btn = document.getElementById('mpBtn'), reste = document.getElementById('mpReste');
+    if (total >= OBJECTIF_MONET) {
+      btn.className = 'mp-btn pret'; btn.textContent = '💰 Activer la monétisation';
+      btn.onclick = () => showToast('💰 La monétisation arrive très bientôt !', 'success');
+      reste.textContent = '🎉 Félicitations, vous avez atteint 100 000 points d’audience !';
+    } else {
+      btn.className = 'mp-btn bloque'; btn.textContent = '🔒 Pas encore éligible';
+      btn.onclick = () => showToast('Encore ' + fmtLong(OBJECTIF_MONET - total) + ' points pour débloquer la monétisation', '');
+      reste.textContent = 'Encore ' + fmtLong(OBJECTIF_MONET - total) + ' points pour atteindre 100 000.';
+    }
+  }
+
+  window.agrandirAvatar = function() {
+    const avatarWrap = document.getElementById('avatarWrap');
+    const img = avatarWrap.querySelector('img');
+    if (!img) return; // pas de photo, juste initiale
+    if (window.PhotoProfil && userData) {
+      const liste = window.PhotoProfil.listeVisible(userData, isOwnProfile);
+      if (liste.length) { window.PhotoProfil.ouvrirVisionneuse(liste, 0, profileUid); return; }
+    }
+    document.getElementById('photoViewerImg').src = img.src;
+    document.getElementById('photoViewer').classList.add('open');
+  };
+
+  window.shareProfile = () => {
+    const url = window.location.href;
+    if (navigator.share) { navigator.share({ title: 'ArtiRoyce', url }); }
+    else { navigator.clipboard.writeText(url); showToast('🔗 Lien copié !', 'success'); }
+  };
+
+  // ══════════════════════════════════════
+  // PORTFOLIO
+  // ══════════════════════════════════════
+  window._portfolioItems = [];
+  window._menuItem = null;
+  window._menuIndex = -1;
+  let _ownPortfolio = false;
+
+  async function chargerPortfolio(uid, ownProfile) {
+    _ownPortfolio = ownProfile;
+    let items = [];
+    try {
+      const q = query(collection(db, 'utilisateurs', uid, 'portfolio'), orderBy('createdAt', 'desc'));
+      const snap = await getDocs(q);
+      items = snap.docs.map(d => ({ id: d.id, ...d.data() })).filter(it => !it.corbeille);
+    } catch (e) { console.error('Chargement portfolio impossible :', e); }
+    window._portfolioItems = items;
+    // Vues de chaque publication. Les vues d'avant le comptage par publication (gardées
+    // sur la personne) sont rattachées à sa première publication, comme dans l'Accueil.
+    const sommeVues = items.reduce((t, x) => t + (Number(x.vues) || 0), 0);
+    const anciennesVues = Math.max(0, (Number(userData && userData.vuesAccueil) || 0) - sommeVues);
+    items.forEach(x => { x._vues = Number(x.vues) || 0; });
+    if (items.length) items[items.length - 1]._vues += anciennesVues;
+    // Anciens compteurs (d'avant « par publication ») : sur la plus ancienne publication,
+    // exactement comme dans l'Accueil (pour que les chiffres soient les mêmes partout).
+    if (items.length) {
+      const d = userData || {};
+      const somme = (c) => items.reduce((t, x) => t + (Number(x[c]) || 0), 0);
+      items[items.length - 1]._heritage = {
+        likes:    Math.max(0, (Number(d.likesAccueil) || 0)    - somme('likes')),
+        dislikes: Math.max(0, (Number(d.dislikesAccueil) || 0) - somme('dislikes')),
+        comments: Math.max(0, (Number(d.commentsAccueil) || 0) - somme('comments')),
+        shares:   Math.max(0, (Number(d.partagesAccueil) || 0) - somme('shares'))
+      };
+    }
+    const photos = items.filter(i => i.type === 'photo');
+    const videos = items.filter(i => i.type === 'video');
+    renderGridPhotos(photos, ownProfile);
+    renderGridVideos(videos, ownProfile);
+  }
+
+  // 4 504 · 11,2 K · 1,3 M
+  function nombreCourt(n) {
+    n = Number(n) || 0;
+    if (n < 10000) return n.toLocaleString('fr-FR');
+    if (n < 1000000) return (Math.floor(n / 100) / 10).toFixed(1).replace('.', ',').replace(',0', '') + ' K';
+    return (Math.floor(n / 100000) / 10).toFixed(1).replace('.', ',').replace(',0', '') + ' M';
+  }
+  const ICO_LECTURE = '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linejoin="round"><polygon points="7,4 20,12 7,20"/></svg>';
+  const ICO_OEIL = '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z"/><circle cx="12" cy="12" r="3"/></svg>';
+  function htmlVues(item, video) {
+    return '<span class="vues-pub">' + (video ? ICO_LECTURE : ICO_OEIL) + nombreCourt(item._vues) + '</span>';
+  }
+
+  function renderGridPhotos(photos, ownProfile) {
+    const grid = document.getElementById('gridPhotos');
+    grid.innerHTML = '';
+    if (photos.length === 0 && !ownProfile) {
+      grid.innerHTML = '<div class="media-empty">📸 Aucune photo pour le moment</div>';
+    } else {
+      photos.forEach((item) => {
+        const realIndex = window._portfolioItems.indexOf(item);
+        const div = document.createElement('div');
+        div.className = 'media-item';
+        div.innerHTML = `<img src="${item.url}" alt="${item.titre||''}" loading="lazy" onclick="ouvrirMedia(${realIndex})"/>
+          ${htmlVues(item, false)}
+          <button class="three-dots" onclick="event.stopPropagation();ouvrirMenu(${realIndex})">⋮</button>`;
+        grid.appendChild(div);
+      });
+    }
+    if (ownProfile) {
+      const add = document.createElement('div');
+      add.className = 'media-item-add';
+      add.onclick = () => { window.location.href = 'publication_v1.html'; };
+      add.innerHTML = '<span style="font-size:28px;color:#aaa;">➕</span>';
+      grid.appendChild(add);
+    }
+  }
+
+  function renderGridVideos(videos, ownProfile) {
+    const grid = document.getElementById('gridVideos');
+    grid.innerHTML = '';
+    if (videos.length === 0 && !ownProfile) {
+      grid.innerHTML = '<div class="media-empty">🎬 Aucune vidéo pour le moment</div>';
+    } else {
+      videos.forEach((item) => {
+        const realIndex = window._portfolioItems.indexOf(item);
+        const div = document.createElement('div');
+        div.className = 'media-item';
+        div.innerHTML = `<video src="${item.url}#t=0.1" muted playsinline preload="metadata" onloadedmetadata="try{this.currentTime=0.1}catch(e){}" onclick="ouvrirMedia(${realIndex})"></video>
+          ${htmlVues(item, true)}
+          <button class="three-dots" onclick="event.stopPropagation();ouvrirMenu(${realIndex})">⋮</button>`;
+        grid.appendChild(div);
+      });
+    }
+    if (ownProfile) {
+      const add = document.createElement('div');
+      add.className = 'media-item-add';
+      add.onclick = () => { window.location.href = 'publication_v1.html'; };
+      add.innerHTML = '<span style="font-size:28px;color:#aaa;">➕</span>';
+      grid.appendChild(add);
+    }
+  }
+
+  window.showTab = function(tab) {
+    const tabs = ['photos','videos','avis'];
+    tabs.forEach(t => {
+      const gridId = 'grid' + t.charAt(0).toUpperCase() + t.slice(1);
+      const tabId  = 'tab'  + t.charAt(0).toUpperCase() + t.slice(1);
+      const el = document.getElementById(gridId);
+      if (el) el.style.display = t === tab ? (t === 'avis' ? 'block' : 'grid') : 'none';
+      const tabEl = document.getElementById(tabId);
+      if (tabEl) tabEl.classList.toggle('active', t === tab);
+    });
+  };
+
+  // Accès à la base pour la visionneuse partagée (visionneuse.js).
+  const apiVisionneuse = {
+    uid: () => (auth.currentUser ? auth.currentUser.uid : null),
+    get: async (c) => { const s = await getDoc(doc(db, ...c)); return s.exists() ? s.data() : null; },
+    set: (c, d) => setDoc(doc(db, ...c), d),
+    del: (c) => deleteDoc(doc(db, ...c)),
+    inc: (c, champs) => { const u = {}; Object.keys(champs).forEach(k => { u[k] = increment(champs[k]); }); return updateDoc(doc(db, ...c), u); },
+    add: async (c, d) => (await addDoc(collection(db, ...c), d)).id,
+    listen: (c, cb, err) => onSnapshot(collection(db, ...c), snap => cb(snap.docs.map(x => ({ id: x.id, ...x.data() }))), err),
+    ts: () => serverTimestamp()
+  };
+
+  window.ouvrirMedia = function(index) {
+    const item = window._portfolioItems[index];
+    if (!item) return;
+    // Visionneuse avec J'aime, commentaires, partages, vues (comme l'Accueil).
+    if (window.ArVisionneuse && item.id && profileUid) {
+      window.ArVisionneuse.ouvrir({
+        api: apiVisionneuse, uid: profileUid,
+        pseudo: '@' + String((userData && userData.prenom) || 'pro').toLowerCase().split(' ')[0],
+        item: { id: item.id, type: item.type === 'video' ? 'video' : 'photo', url: item.url,
+                likes: item.likes, dislikes: item.dislikes, comments: item.comments, shares: item.shares,
+                vues: item._vues, heritage: item._heritage || null }
+      });
+      return;
+    }
+    const viewer = document.getElementById('fullscreenViewer');
+    const fvImg  = document.getElementById('fvImg');
+    const fvVid  = document.getElementById('fvVid');
+    if (item.type === 'photo') {
+      fvImg.src = item.url; fvImg.style.display = 'block';
+      fvVid.style.display = 'none'; fvVid.src = '';
+    } else {
+      fvVid.src = item.url; fvVid.style.display = 'block';
+      fvImg.style.display = 'none'; fvImg.src = '';
+    }
+    viewer.classList.add('open');
+  };
+
+  window.ouvrirMenu = function(index) {
+    const item = window._portfolioItems[index];
+    if (!item) return;
+    window._menuItem  = item;
+    window._menuIndex = index;
+    const img = document.getElementById('menuPreviewImg');
+    const vid = document.getElementById('menuPreviewVid');
+    if (item.type === 'photo') {
+      img.src = item.url; img.style.display = 'block';
+      vid.style.display = 'none'; vid.src = '';
+    } else {
+      vid.src = item.url; vid.style.display = 'block';
+      img.style.display = 'none'; img.src = '';
+    }
+    document.getElementById('mediaMenuOverlay').classList.add('open');
+  };
+
+  window.closeMediaMenu = function() {
+    document.getElementById('mediaMenuOverlay').classList.remove('open');
+    window._menuItem = null; window._menuIndex = -1;
+  };
+
+  window.menuUtiliserCouverture = async function() {
+    const item = window._menuItem;
+    if (!item || item.type !== 'photo' || !currentUser) { closeMediaMenu(); return; }
+    try {
+      await updateDoc(doc(db, 'utilisateurs', currentUser.uid), { photoCover: item.url });
+      const cp = document.getElementById('coverPhoto');
+      cp.style.backgroundImage = `url(${item.url})`;
+      cp.style.backgroundSize = 'cover'; cp.style.backgroundPosition = 'center';
+      const ci = document.getElementById('coverImg');
+      if (ci) { ci.src = item.url; ci.style.display = 'block'; }
+      closeMediaMenu();
+      showToast('✅ Photo de couverture mise à jour !', 'success');
+    } catch(e) { showToast('⚠ Erreur', 'error-t'); }
+  };
+
+  window.menuPartager = function() {
+    const item = window._menuItem;
+    if (!item) return;
+    if (navigator.share) { navigator.share({ title: item.titre || 'ArtiRoyce', url: item.url }); }
+    else { navigator.clipboard.writeText(item.url); showToast('🔗 Lien copié !', 'success'); }
+    closeMediaMenu();
+  };
+
+  window.menuTelecharger = function() {
+    const item = window._menuItem;
+    if (!item) return;
+    const a = document.createElement('a');
+    a.href = item.url; a.download = item.titre || 'artiroyce'; a.target = '_blank'; a.click();
+    closeMediaMenu();
+  };
+
+  window.menuSupprimer = async function() {
+    const item  = window._menuItem;
+    const index = window._menuIndex;
+    if (!item || !currentUser || !_ownPortfolio) { closeMediaMenu(); return; }
+    if (!confirm('Supprimer ce média du portfolio ?')) { closeMediaMenu(); return; }
+    try {
+      await updateDoc(doc(db, 'utilisateurs', currentUser.uid, 'portfolio', item.id), {
+        corbeille: true, corbeilleDepuis: new Date().toISOString()
+      });
+      const newPortfolio = window._portfolioItems.filter((_, i) => i !== index);
+      window._portfolioItems = newPortfolio;
+      renderGridPhotos(newPortfolio.filter(i => i.type === 'photo'), true);
+      renderGridVideos(newPortfolio.filter(i => i.type === 'video'), true);
+      closeMediaMenu();
+      showToast('🗑️ Média mis à la corbeille (restaurable 15 jours dans "Ajouter au portfolio")', 'success');
+    } catch(e) { showToast('⚠ Erreur : ' + e.message, 'error-t'); closeMediaMenu(); }
+  };
+</script>
+
+<!-- ── VIEWER PHOTO PROFIL ── -->
+<div class="photo-viewer" id="photoViewer" onclick="document.getElementById('photoViewer').classList.remove('open')">
+  <button class="photo-viewer-close" onclick="document.getElementById('photoViewer').classList.remove('open')">✕</button>
+  <img id="photoViewerImg" src="" alt="Photo"/>
+</div>
+<script>
+  // Fermer la visionneuse simple ARRÊTE aussi la vidéo (avant, le son continuait).
+  function fermerFullscreenViewer(){
+    var v = document.getElementById('fvVid');
+    if (v) { try { v.pause(); v.removeAttribute('src'); v.load(); } catch (e) {} }
+    document.getElementById('fullscreenViewer').classList.remove('open');
+  }
+</script>
+<script src="visionneuse.js"></script>
+<script src="vie-privee.js"></script>
+<script type="module" src="photo-profil.js"></script>
+<script src="translations.js"></script>
+</body>
+</html>
