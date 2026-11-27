@@ -1,8 +1,11 @@
 [{
-      "relation": ["delegate_permission/common.handle_all_urls"],
-      "target": {
-        "namespace": "android_app",
-        "package_name": "com.artiroyce.app",
-        "sha256_cert_fingerprints": ["E4:0C:B7:DD:B1:79:DF:05:2F:E9:21:2A:F2:18:8E:CC:29:7D:9D:13:53:5F:AA:CC:4C:AE:AC:4D:0E:1A:E5:D5"]
-      }
-    }]
+  "relation": ["delegate_permission/common.handle_all_urls"],
+  "target": {
+    "namespace": "android_app",
+    "package_name": "com.artiroyce.app",
+    "sha256_cert_fingerprints": [
+      "54:4C:3B:2F:89:54:CE:38:9E:EB:0C:1F:3C:D9:F8:F6:7D:F6:BF:7A:62:A4:12:C8:F0:D9:E8:56:15:40:A4:28",
+      "E4:0C:B7:DD:B1:79:DF:05:2F:E9:21:2A:F2:18:8E:CC:29:7D:9D:13:53:5F:AA:CC:4C:AE:AC:4D:0E:1A:E5:D5"
+    ]
+  }
+}]
