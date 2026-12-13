@@ -70,9 +70,21 @@
         lu: false, createdAt: firebase.firestore.FieldValue.serverTimestamp()
       };
       const col = fs().collection('utilisateurs').doc(o.dest).collection('notifications');
-      if (o.unique) await col.doc([o.type, o.page, o.cibleId || 'x', m.uid].join('_')).set(data);
-      else await col.add(data);
+      let idNotif;
+      if (o.unique) { idNotif = [o.type, o.page, o.cibleId || 'x', m.uid].join('_'); await col.doc(idNotif).set(data); }
+      else idNotif = (await col.add(data)).id;
+      // Notification sur le téléphone, même ArtiRoyce fermé (voir push-envoi.js et /api/notifier).
+      chargerPushEnvoi(function (P) { P.notif(o.dest, idNotif); });
     } catch (e) { console.warn('Notification non envoyée :', e); }
+  }
+  function chargerPushEnvoi(fn) {
+    if (window.ArPushEnvoi) { fn(window.ArPushEnvoi); return; }
+    let s = document.getElementById('arPushEnvoiJs');
+    if (!s) {
+      s = document.createElement('script'); s.id = 'arPushEnvoiJs'; s.src = 'push-envoi.js';
+      document.head.appendChild(s);
+    }
+    s.addEventListener('load', function () { if (window.ArPushEnvoi) fn(window.ArPushEnvoi); });
   }
 
   /* ═════════════════ CLOCHE (accueil.html) ═════════════════ */

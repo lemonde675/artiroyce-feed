@@ -357,8 +357,11 @@
           auteurNom: ((m.prenom || '') + ' ' + (m.nom || '')).trim() || 'Quelqu’un', auteurPhoto: '',
           lu: false, createdAt: O.api.ts()
         };
-        if (o.unique) await O.api.set(['utilisateurs', O.uid, 'notifications', [o.type, 'profil', data.cibleId, moi].join('_')], doc);
-        else await O.api.add(['utilisateurs', O.uid, 'notifications'], doc);
+        let idNotif = [o.type, 'profil', data.cibleId, moi].join('_');
+        if (o.unique) await O.api.set(['utilisateurs', O.uid, 'notifications', idNotif], doc);
+        else idNotif = await O.api.add(['utilisateurs', O.uid, 'notifications'], doc);
+        // Notification sur le téléphone, même ArtiRoyce fermé.
+        if (window.ArPushEnvoi && idNotif) window.ArPushEnvoi.notif(O.uid, idNotif, O.api.jeton);
       } catch (e) { console.warn('Notification non envoyée', e); }
     })();
   }

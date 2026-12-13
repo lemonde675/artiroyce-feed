@@ -5489,6 +5489,8 @@ function htmlModeration(){
     +'<div class="gi-param" onclick="ongletGroupe=\'membres\';renderInfosGroupe()"><span class="gi-param-ico">🤐</span><span class="gi-param-txt">Suspendre un membre<span class="gi-param-sous">'+(nbSusp?nbSusp+' membre(s) suspendu(s) · ':'')+'Dans « Membres », touchez la personne</span></span></div>';
 }
 </script>
+<script src="push-envoi.js"></script>
+<script>try{ window.ArPushEnvoi && ArPushEnvoi.surveiller(); }catch(e){}</script>
 <script src="appels.js"></script>
 <!-- Appels audio/vidéo de GROUPE (jusqu'à 50 personnes, Cloudflare Realtime SFU) -->
 <script src="appels-groupe.js"></script>
