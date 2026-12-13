@@ -397,7 +397,7 @@ function renderPost(id, p, opts){
     + (imgs ? ('<div class="post-imgs" data-post="'+id+'" style="grid-template-columns:'+imgsGridCols+'">'+imgs+'</div>') : '')
     + video
     + (!trashed ? (
-        '<div class="post-stats" id="stats-'+id+'"><span>'+TR('{n} réaction(s)', {n: p.likes||0})+'</span><span>'+TR('{n} commentaire(s)', {n: p.comments||0})+'</span></div>'
+        '<div class="post-stats" id="stats-'+id+'"><span style="cursor:pointer" onclick="event.stopPropagation();window.ArQuiAime&&ArQuiAime.ouvrir(\'fil_presse\',\''+id+'\')">'+TR('{n} réaction(s)', {n: p.likes||0})+'</span><span>'+TR('{n} commentaire(s)', {n: p.comments||0})+'</span></div>'
       + '<div class="post-actions">'
       +   '<div class="pa-btn" onclick="window.__toggleReactPicker(\''+id+'\')">'+TR("👍 J'aime")+'</div>'
       +   '<div class="pa-btn" onclick="window.__toggleComments(\''+id+'\')">'+TR('💬 Commenter')+'</div>'
@@ -1541,6 +1541,7 @@ auth.onAuthStateChanged(async function(user){
 <script src="translations.js"></script>
 <script src="archive.js"></script>
 <script src="translations-app.js"></script>
+<script src="qui-a-aime.js"></script>
 <script src="notifications.js"></script>
 <script src="filigrane.js"></script>
 <script>
