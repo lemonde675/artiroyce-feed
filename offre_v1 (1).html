@@ -1,0 +1,1556 @@
+<!DOCTYPE html>
+<html lang="fr" translate="no">
+<head>
+<meta charset="UTF-8">
+<meta name="google" content="notranslate">
+<script>
+  // Traduction de l'intérieur (translations-app.js). Sans ce fichier : le français reste.
+  function TR(t, v){ if (window.trApp) return window.trApp(t, v); if (v) for (var k in v) t = t.split('{'+k+'}').join(v[k]); return t; }
+</script>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Offres – ArtiRoyce</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  :root { --red: #e63224; --green: #27a945; }
+  body { font-family: 'Segoe UI', Arial, sans-serif; background: #f5f6f8; color: #1c1e21; }
+  .page { padding: 16px; }
+  .btn-pub { display: inline-flex; align-items: center; gap: 6px; background: var(--red); color: #fff; border: none; border-radius: 22px; padding: 12px 20px; font-size: 14px; font-weight: 700; cursor: pointer; }
+  .card { background: #fff; border-radius: 14px; padding: 0; margin-top: 18px; box-shadow: 0 1px 3px rgba(0,0,0,.08); }
+  .card-body { padding: 16px 16px 0; }
+  .card-body.bas { padding: 0 16px 16px; }
+  .card h3 { font-size: 15px; margin-bottom: 6px; }
+  .card p { font-size: 13px; color: #65676b; }
+  .panel-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,.45); z-index: 500; align-items: flex-end; justify-content: center; }
+  .panel-overlay.open { display: flex; }
+  .panel { background: #fff; width: 100%; max-width: 480px; border-radius: 18px 18px 0 0; padding: 20px; max-height: 80vh; overflow-y: auto; }
+  .panel-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; }
+  .panel-header h2 { font-size: 16px; }
+  .panel-close { width: 32px; height: 32px; border-radius: 50%; border: none; background: #f0f2f5; font-size: 15px; cursor: pointer; }
+  .panel label { display: block; font-size: 12.5px; font-weight: 700; margin: 12px 0 5px; }
+  .panel input, .panel textarea { width: 100%; border: 1.5px solid #e4e6eb; border-radius: 10px; padding: 10px 12px; font-size: 14px; font-family: inherit; outline: none; }
+  .panel textarea { resize: vertical; min-height: 80px; }
+  .btn-envoyer { width: 100%; margin-top: 18px; background: var(--red); color: #fff; border: none; border-radius: 22px; padding: 12px; font-size: 14px; font-weight: 700; cursor: pointer; }
+  .badge { display: inline-block; font-size: 11px; font-weight: 700; padding: 3px 9px; border-radius: 10px; margin-right: 6px; }
+  .ph-badges .badge { margin-right: 0; }
+  .badge.demande { background: #fdeceb; color: var(--red); }
+  .badge.offre { background: #eef8ee; color: var(--green); }
+  .badge.urgent { background: #fff4e0; color: #e68a00; }
+  .card .meta { font-size: 12px; color: #999; margin-top: 8px; }
+  .sec-label { font-size: 12.5px; font-weight: 800; color: #65676b; margin: 20px 0 6px; text-transform: uppercase; letter-spacing: .3px; }
+  .filtres { display: flex; gap: 8px; overflow-x: auto; padding: 4px 2px 8px; }
+  .filtres::-webkit-scrollbar { display: none; }
+  .filtre-pill { white-space: nowrap; padding: 6px 13px; border-radius: 22px; font-size: 12.5px; font-weight: 700; border: none; cursor: pointer; flex-shrink: 0; background: #fff; color: #777; box-shadow: 0 1px 2px rgba(0,0,0,.06); }
+  .filtre-pill.active[data-f="tout"] { background: #222; color: #fff; }
+  .filtre-pill.active[data-f="urgent"] { background: #e68a00; color: #fff; }
+  .filtre-pill.active[data-f="offre"] { background: var(--green); color: #fff; }
+  .filtre-pill.active[data-f="demande"] { background: var(--red); color: #fff; }
+  .barre-fixe-offres { position: fixed; top: 0; left: 0; right: 0; z-index: 50; background: #f5f6f8; padding-bottom: 6px; }
+  #barreSpacer { flex-shrink: 0; }
+  .zone-publier { background: #fff; padding: 9px 14px; border-radius: 18px; display: flex; align-items: center; gap: 8px; box-shadow: 0 4px 16px rgba(0,0,0,.08); margin-top: 2px; }
+  .zone-publier .cp-av { width: 34px; height: 34px; border-radius: 50%; background: linear-gradient(135deg,#7a1a12,var(--red)); display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 800; color: #fff; flex-shrink: 0; }
+  .zone-publier .cp-input { flex: 1; background: #f5f6f8; border-radius: 20px; padding: 8px 14px; font-size: 13.5px; color: #888; cursor: pointer; border: none; text-align: left; font-family: inherit; transition: background .15s; }
+  .zone-publier .cp-input:hover { background: #eef0f2; }
+  .zone-publier .cp-search-btn { flex-shrink: 0; width: 34px; height: 34px; border-radius: 50%; background: #f5f6f8; border: 1px solid #ececec; font-size: 15px; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: background .15s; }
+  .zone-publier .cp-search-btn:hover { background: #eef0f2; }
+  .zone-publier .btn-emploi { flex-shrink: 0; background: #fff; border: 1px solid #e4e6eb; border-radius: 12px; padding: 5px 9px; font-size: 10.5px; font-weight: 800; line-height: 1.25; text-align: center; cursor: pointer; box-shadow: 0 1px 2px rgba(0,0,0,.06); color: #1c1e21; font-family: inherit; }
+  .zone-publier .btn-emploi span { display: block; color: var(--red); }
+  .search-bar { display: none; align-items: center; gap: 8px; padding: 10px 14px; background: #fff; border-radius: 16px; margin-top: 8px; box-shadow: 0 4px 16px rgba(0,0,0,.08); }
+  .search-bar.open { display: flex; }
+  .search-bar input { flex: 1; border: 1px solid #e8ecf0; border-radius: 20px; padding: 9px 14px; font-size: 13px; background: #f2f4f7; color: #222; font-family: inherit; }
+  .search-bar .search-close { flex-shrink: 0; font-size: 13px; font-weight: 700; color: #888; cursor: pointer; padding: 4px; }
+  .modal-sub { font-size: 13px; color: #65676b; margin: 2px 0 14px; }
+  .m-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 16px; }
+  .m-card { border: 1.5px solid #e4e6eb; border-radius: 12px; padding: 12px 10px; text-align: center; cursor: pointer; }
+  .m-card.sel { border-color: var(--red); background: #fdeceb; }
+  .m-icon { font-size: 22px; margin-bottom: 4px; }
+  .m-name { font-size: 12.5px; font-weight: 700; }
+  .m-desc { font-size: 10.5px; color: #888; margin-top: 2px; }
+  .tog-row { display: flex; align-items: center; gap: 8px; font-size: 13px; margin: 12px 0; cursor: pointer; }
+  .tog { width: 38px; height: 22px; border-radius: 12px; background: #ddd; position: relative; flex-shrink: 0; transition: background .15s; }
+  .tog::after { content: ''; position: absolute; width: 18px; height: 18px; border-radius: 50%; background: #fff; top: 2px; left: 2px; transition: left .15s; }
+  .tog.on { background: var(--green); }
+  .tog.on::after { left: 18px; }
+  .upload-zone { border: 1.5px dashed #d8dbe0; border-radius: 12px; padding: 18px; text-align: center; cursor: pointer; margin-top: 8px; }
+  .uz-icon { font-size: 26px; }
+  .uz-txt { font-size: 13px; font-weight: 700; margin-top: 4px; }
+  .uz-sub { font-size: 11px; color: #999; margin-top: 2px; }
+  .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .duree { display: flex; gap: 8px; }
+  .panel select { width: 100%; border: 1.5px solid #e4e6eb; border-radius: 10px; padding: 10px 12px; font-size: 14px; font-family: inherit; outline: none; background: #fff; }
+  .m2preview { display: none; border: 1.5px dashed #d8dbe0; border-radius: 12px; padding: 30px; text-align: center; cursor: pointer; margin-bottom: 12px; color: #888; font-size: 13px; }
+  .ph { display: flex; align-items: flex-start; gap: 8px; margin-bottom: 10px; }
+  .ph-av { width: 50px; height: 50px; border-radius: 50%; flex-shrink: 0; display: flex; align-items: center; justify-content: center; font-size: 18px; font-weight: 800; color: #fff; position: relative; overflow: visible; cursor: pointer; }
+  .ph-vb { position: absolute; top: -1px; right: -1px; width: 16px; height: 16px; border-radius: 50%; background: var(--green); border: 2px solid #fff; display: flex; align-items: center; justify-content: center; font-size: 7px; color: #fff; font-weight: 900; }
+  .online-dot { display: none; position: absolute; bottom: 1px; right: 1px; width: 14px; height: 14px; border-radius: 50%; background: var(--green); border: 2.5px solid #fff; }
+  .ph-info { flex: 1 1 auto; min-width: 0; cursor: pointer; overflow: hidden; }
+  .ph-name { font-size: 13.5px; font-weight: 800; color: #222; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .ph-meta { font-size: 11.5px; color: #999; margin-top: 1px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .ph-follow { font-size: 10.5px; font-weight: 800; padding: 4px 9px; border-radius: 99px; cursor: pointer; border: 1.5px solid var(--red); color: var(--red); background: #fff; white-space: nowrap; flex-shrink: 0; }
+  .ph-follow.suivi { border-color: #ccc; color: #888; background: #f5f5f5; }
+  .ph-more { color: #bbb; font-size: 18px; font-weight: 900; cursor: pointer; padding: 4px 4px; flex-shrink: 0; }
+  .ph-side { display: flex; align-items: flex-start; gap: 5px; flex-shrink: 0; }
+  .ph-badges { display: flex; flex-direction: column; align-items: flex-end; gap: 3px; flex-shrink: 0; }
+  .post-menu { display: none; position: absolute; margin-top: 26px; margin-left: -160px; background: #fff; border-radius: 12px; box-shadow: 0 6px 20px rgba(0,0,0,.15); border: 1px solid #eee; z-index: 80; overflow: hidden; min-width: 190px; }
+  .post-menu div { padding: 11px 16px; font-size: 13px; font-weight: 700; color: var(--red); cursor: pointer; }
+  .pr-row { display: flex; align-items: center; justify-content: space-between; padding: 8px 0 4px; font-size: 12.5px; color: #999; }
+  .pr-cnt { display: inline-flex; align-items: center; gap: 5px; padding: 5px 12px; border-radius: 20px; border: 1.5px solid #e4e6eb; background: #fff; font-size: 13px; font-weight: 700; color: #65676b; }
+  .p-acts { display: flex; border-top: 1px solid #f5f5f5; margin-top: 6px; }
+  .pab { flex: 1; display: flex; align-items: center; justify-content: center; gap: 5px; padding: 10px 0; border: none; background: none; cursor: pointer; font-size: 12px; font-weight: 700; color: #999; position: relative; font-family: inherit; }
+  .pab.reacted { color: #222; }
+  .pab svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .rpick { position: absolute; bottom: 46px; left: -10px; background: #fff; border-radius: 30px; padding: 10px 16px; display: flex; gap: 19px; box-shadow: 0 8px 30px rgba(0,0,0,.15); z-index: 100; opacity: 0; pointer-events: none; transform: scale(.8) translateY(8px); transition: all .2s cubic-bezier(.34,1.56,.64,1); border: 1px solid #f0f0f0; }
+  .rpick.show { opacity: 1; pointer-events: all; transform: scale(1) translateY(0); }
+  .ro { display: flex; flex-direction: column; align-items: center; gap: 3px; cursor: pointer; padding: 4px; min-width: 30px; transition: transform .15s; }
+  .ro:hover, .ro:active { transform: scale(1.25) translateY(-4px); }
+  .ro-e { font-size: 20px; line-height: 1; width: 32px; height: 32px; border-radius: 50%; display: flex; align-items: center; justify-content: center; box-shadow: 0 2px 6px rgba(0,0,0,.2); }
+  .ro-l { font-size: 9px; font-weight: 700; color: #999; }
+  .ro[data-e="❤️"] .ro-e { background: radial-gradient(circle at 35% 30%, #ff6b81, #e0245e); }
+  .ro[data-e="👍"] .ro-e { background: radial-gradient(circle at 35% 30%, #6ab7ff, #1877f2); }
+  .ro[data-e="😮"] .ro-e { background: radial-gradient(circle at 35% 30%, #ffe066, #f7b928); }
+  .ro[data-e="😂"] .ro-e { background: radial-gradient(circle at 35% 30%, #ffe066, #f7b928); }
+  .ro[data-e="🔥"] .ro-e { background: radial-gradient(circle at 35% 30%, #ffb066, #f0651e); }
+  .ro[data-e="😢"] .ro-e { background: radial-gradient(circle at 35% 30%, #ffe066, #f7b928); }
+  .pab.reacted-coeur { color: #e0245e; }
+  .pab.reacted-super { color: #1877f2; }
+  .pab.reacted-wow, .pab.reacted-haha, .pab.reacted-triste { color: #f7b928; }
+  .pab.reacted-feu { color: #f0651e; }
+  .pab .pb-ico-emoji { font-size: 16px; line-height: 1; display: none; }
+  .pab.reacted .pb-ico-svg { display: none; }
+  .pab.reacted .pb-ico-emoji { display: inline; }
+  .comm-zone { display: none; padding: 12px 0 0; border-top: 1px solid #f5f5f5; margin-top: 4px; }
+  .comm-menu { display: none; position: absolute; top: 22px; right: 0; background: #fff; border-radius: 10px; box-shadow: 0 6px 20px rgba(0,0,0,.15); border: 1px solid #eee; z-index: 90; overflow: hidden; min-width: 150px; }
+  .comm-menu div { padding: 9px 14px; font-size: 12.5px; font-weight: 700; cursor: pointer; }
+  .comm-menu .cmm-suppr { color: var(--red); }
+  .corbeille-toggle { display: flex; align-items: center; gap: 6px; padding: 10px 14px; background: #fff; margin: 18px 0 8px; border-radius: 12px; font-size: 13px; font-weight: 700; color: #a07a1a; cursor: pointer; }
+  .corbeille-liste { display: none; flex-direction: column; gap: 8px; padding: 0 0 4px; }
+  .corbeille-liste.open { display: flex; }
+  .corbeille-item { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; background: #fffaf0; border: 1px solid #f5e6c8; border-radius: 12px; padding: 10px 12px; }
+  .corbeille-item-info { flex: 1; min-width: 0; }
+  .corbeille-item-titre { font-size: 12.5px; font-weight: 700; color: #333; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .corbeille-item-sub { font-size: 11px; color: #a07a1a; }
+  .corbeille-item button { border: none; background: #fff; border-radius: 8px; padding: 6px 10px; font-size: 11px; font-weight: 700; cursor: pointer; box-shadow: 0 1px 2px rgba(0,0,0,.1); }
+  .toast { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%) translateY(100px); background: #222; color: #fff; padding: 10px 18px; border-radius: 20px; font-size: 13px; z-index: 9998; transition: transform .25s; max-width: 90%; text-align: center; }
+  .toast.show { transform: translateX(-50%) translateY(0); }
+  .valid-row { display: flex; align-items: center; gap: 6px; font-size: 12.5px; margin-top: 8px; }
+  .dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+  .dot.on { background: var(--green); }
+  .dot.off { background: #ccc; }
+  .vs.active { color: var(--green); font-weight: 700; }
+  .vs.expire { color: #999; font-weight: 700; }
+  .cand { font-size: 12.5px; color: #65676b; margin-top: 6px; }
+  .card-actions { display: flex; gap: 0; border-top: 1px solid #e4e6eb; border-bottom: 1px solid #e4e6eb; margin-top: 12px; }
+  .btn-c, .btn-a { flex: 1; padding: 10px 4px; border: none; background: #fff; font-size: 13px; font-weight: 700; cursor: pointer; color: #65676b; display: flex; align-items: center; justify-content: center; gap: 5px; border-right: 1px solid #e4e6eb; font-family: inherit; }
+  .btn-c:last-child, .btn-a:last-child { border-right: none; }
+  .btn-a.rouge { color: var(--red); }
+  .btn-a.vert { color: var(--green); }
+  .cover-carousel-wrap { background: #fff; border-radius: 14px; padding: 14px 0 16px; margin-top: 18px; box-shadow: 0 1px 3px rgba(0,0,0,.08); }
+  .cover-carousel-title { font-size: 15px; font-weight: 800; color: #222; padding: 0 14px 10px; }
+  .cover-carousel { display: flex; gap: 10px; overflow-x: auto; scroll-snap-type: x mandatory; -webkit-overflow-scrolling: touch; padding: 0 14px 4px; scrollbar-width: none; cursor: grab; touch-action: pan-x; }
+  .cover-carousel::-webkit-scrollbar { display: none; }
+  .cover-card { position: relative; flex: 0 0 auto; width: 130px; height: 160px; border-radius: 14px; overflow: hidden; scroll-snap-align: start; background: #ddd; cursor: pointer; }
+  .cover-card img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .cover-card-overlay { position: absolute; left: 0; right: 0; bottom: 0; padding: 10px 10px 8px; background: linear-gradient(to top, rgba(0,0,0,.78), rgba(0,0,0,0)); }
+  .cover-card-journal { color: #fff; font-size: 12.5px; font-weight: 800; margin-bottom: 2px; }
+  .cover-card-txt { color: #eee; font-size: 10.5px; line-height: 1.25; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+
+/* Point vert sur MON avatar à côté de « Publier… » (même format que les publications) */
+.me-av-wrap{position:relative;display:inline-flex;flex-shrink:0}
+.me-online-dot{display:none;position:absolute;bottom:-2px;right:-2px;width:14px;height:14px;border-radius:50%;background:var(--green);border:2.5px solid #fff;z-index:2}
+
+/* Rond de chargement ArtiRoyce : rose, centré (identique sur toutes les pages) */
+.ar-charge{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;width:100%;min-height:45vh;padding:30px 16px;box-sizing:border-box;text-align:center;color:#999;font-size:13px}
+.ar-spin{width:44px;height:44px;border-radius:50%;border:4px solid #fde4ef;border-top-color:#ec4899;animation:arSpin .8s linear infinite;flex-shrink:0}
+@keyframes arSpin{to{transform:rotate(360deg)}}
+
+/* Photos de profil dans les avatars (si la personne en a une) */
+.cp-av,.ph-av{position:relative}
+.av-photo{position:absolute;inset:0;width:100%;height:100%;border-radius:50%;object-fit:cover;display:block}
+/* Flèche « Enregistrer avec la marque ArtiRoyce » */
+.arfig-zone{position:relative}
+.arfig-dl-o{flex:0 0 48px;border:none;background:#fff;color:#65676b;display:flex;align-items:center;justify-content:center;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.arfig-dl-o:active{background:#f0f2f5}
+.card-actions.seule{justify-content:flex-end;border-top:none;border-bottom:none;margin-top:6px}
+.card-actions.seule .arfig-dl-o{flex:0 0 38px;height:38px;border-radius:50%;background:#f0f2f5}
+</style>
+</head>
+<body>
+
+<div class="page">
+  <div class="barre-fixe-offres">
+    <div class="filtres" id="filtres">
+      <span class="filtre-pill active" data-f="tout" onclick="choisirFiltre(this)" data-tr="Tout">Tout</span>
+      <span class="filtre-pill" data-f="urgent" onclick="choisirFiltre(this)" data-tr="⚡ Urgent">⚡ Urgent</span>
+      <span class="filtre-pill" data-f="offre" onclick="choisirFiltre(this)" data-tr="🟢 Offres">🟢 Offres</span>
+      <span class="filtre-pill" data-f="demande" onclick="choisirFiltre(this)" data-tr="🔴 Demandes">🔴 Demandes</span>
+    </div>
+
+    <div class="zone-publier">
+      <span class="me-av-wrap"><div class="cp-av" id="cpAv">A</div><span class="me-online-dot"></span></span>
+      <button class="cp-input" id="cpInputBtn" onclick="ouvrirPanneau('demande')" data-tr="Publier une offre ou une demande…">Publier une offre ou une demande…</button>
+      <button class="btn-emploi" onclick="ouvrirPanneau('offre')"><b style="font-weight:800" data-tr="OFFRE">OFFRE</b><span data-tr="D'EMPLOI">D'EMPLOI</span></button>
+      <button class="cp-search-btn" onclick="toggleSearch()" title="Rechercher">🔍</button>
+    </div>
+    <div class="search-bar" id="searchBar">
+      <input type="text" id="searchInput" placeholder="Rechercher une offre, une ville, un budget…" data-tr-ph="Rechercher une offre, une ville, un budget…" oninput="onSearchInput()">
+      <span class="search-close" onclick="toggleSearch()" data-tr="Fermer">Fermer</span>
+    </div>
+  </div>
+  <div id="barreSpacer"></div>
+  <div id="zoneDemande">
+    <div class="sec-label" data-tr="Offres et demandes">Offres et demandes</div>
+    <div class="corbeille-toggle" id="corbeilleToggle" style="display:none" onclick="toggleCorbeille()">
+      <span>🗑️</span><span id="corbeilleLabel">Corbeille (0)</span>
+    </div>
+    <div class="corbeille-liste" id="corbeilleListe"></div>
+    <div id="feedOffres"><div class="ar-charge"><div class="ar-spin"></div><span data-tr="Chargement des offres…">Chargement des offres…</span></div></div>
+    <div id="sentinelle" style="height:1px"></div>
+  </div>
+</div>
+
+<div class="toast" id="toastEl"></div>
+
+<!-- Panneau -->
+<div class="panel-overlay" id="panelPublier" onclick="if(event.target===this) fermerPanneau()">
+  <div class="panel">
+    <div class="panel-header">
+      <h2 data-tr="Publier une offre">Publier une offre</h2>
+      <button class="panel-close" onclick="fermerPanneau()">✕</button>
+    </div>
+    <p class="modal-sub" data-tr="Choisissez un modèle">Choisissez un modèle</p>
+    <div class="m-grid">
+      <div class="m-card" data-m="demande" onclick="selModele(this,'demande')">
+        <div class="m-icon">🔍</div><div class="m-name" data-tr="Demande">Demande</div><div class="m-desc" data-tr="Je cherche un artisan">Je cherche un artisan</div>
+      </div>
+      <div class="m-card" data-m="photo" onclick="selModele(this,'photo')">
+        <div class="m-icon">🖼️</div><div class="m-name" data-tr="Avec photo">Avec photo</div><div class="m-desc" data-tr="Image au centre">Image au centre</div>
+      </div>
+      <div class="m-card" data-m="offre" onclick="selModele(this,'offre')">
+        <div class="m-icon">💼</div><div class="m-name" data-tr="Mes services">Mes services</div><div class="m-desc" data-tr="Je propose un service">Je propose un service</div>
+      </div>
+      <div class="m-card" data-m="texte" onclick="selModele(this,'texte')">
+        <div class="m-icon">✏️</div><div class="m-name" data-tr="Publication simple">Publication simple</div><div class="m-desc" data-tr="Texte + image optionnelle">Texte + image optionnelle</div>
+      </div>
+    </div>
+
+    <div id="zoneTexte" style="display:none;">
+      <textarea id="texteSimple" placeholder="Quoi de neuf ? Écrivez votre annonce ici…" data-tr-ph="Quoi de neuf ? Écrivez votre annonce ici…" style="width:100%;min-height:110px;border:1.5px solid #e4e6eb;border-radius:10px;padding:10px 12px;font-size:14px;font-family:inherit;outline:none;resize:vertical;"></textarea>
+      <div class="tog-row" onclick="toggleImgTexte()"><div class="tog" id="togImgTexte"></div><span data-tr="Ajouter une image (optionnel)">Ajouter une image (optionnel)</span></div>
+      <div id="uploadZoneTexte" style="display:none">
+        <div class="upload-zone" onclick="document.getElementById('fiTexte').click()">
+          <div class="uz-icon">🖼️🎥</div><div class="uz-txt">Choisir une photo ou une vidéo</div><div class="uz-sub">JPG · PNG · MP4 · max ~700 Ko</div>
+        </div>
+        <input type="file" id="fiTexte" accept="image/*,video/*" style="display:none" onchange="previewImgTexte(event)">
+        <img id="imgPrevTexte" style="display:none;width:100%;border-radius:10px;margin-top:8px;max-height:300px;object-fit:contain;background:#f2f2f2;">
+      </div>
+    </div>
+
+    <div id="m2preview" class="m2preview" onclick="document.getElementById('fiPhoto').click()" data-tr="🖼️🎥 Appuyer pour ajouter une photo ou une vidéo">🖼️🎥 Appuyer pour ajouter une photo ou une vidéo</div>
+    <input type="file" id="fiPhoto" accept="image/*,video/*" style="display:none" onchange="previewImg(event)">
+    <img id="imgPrev" style="display:none;width:100%;max-height:300px;object-fit:contain;background:#f2f2f2;border-radius:10px;margin-bottom:12px;">
+
+    <div id="formZone" style="display:none;">
+      <label data-tr="Titre *">Titre *</label>
+      <input type="text" id="inpTitre" placeholder="Ex : Recherche 5 peintres qualifiés" data-tr-ph="Ex : Recherche 5 peintres qualifiés">
+      <label data-tr="Description">Description</label>
+      <textarea id="inpDesc" placeholder="Décrivez votre offre…" data-tr-ph="Décrivez votre offre…"></textarea>
+      <div class="row2">
+        <div><label data-tr="Catégorie">Catégorie</label>
+          <select id="inpCateg">
+            <option value="🧱 Maçonnerie" data-tr="🧱 Maçonnerie">🧱 Maçonnerie</option><option value="✂️ Couture" data-tr="✂️ Couture">✂️ Couture</option><option value="⚡ Électricité" data-tr="⚡ Électricité">⚡ Électricité</option>
+            <option value="🔧 Plomberie" data-tr="🔧 Plomberie">🔧 Plomberie</option><option value="🎧 DJ / Musique" data-tr="🎧 DJ / Musique">🎧 DJ / Musique</option><option value="🍳 Cuisine" data-tr="🍳 Cuisine">🍳 Cuisine</option>
+            <option value="📱 Informatique" data-tr="📱 Informatique">📱 Informatique</option><option value="Autre…" data-tr="Autre…">Autre…</option>
+          </select>
+        </div>
+        <div><label data-tr="Ville">Ville</label><input type="text" id="inpVille" placeholder="Cotonou"></div>
+      </div>
+      <div class="row2">
+        <div><label data-tr="Budget / Tarif">Budget / Tarif</label><input type="text" id="inpBudget" placeholder="50 000 FCFA/j"></div>
+        <div><label data-tr="Disponibilité">Disponibilité</label><input type="text" id="inpDispo" placeholder="Dès lundi" data-tr-ph="Dès lundi"></div>
+      </div>
+      <label data-tr="Durée de validité">⏳ Durée de validité</label>
+      <div class="duree">
+        <input type="number" id="inpDureeVal" placeholder="30" min="1">
+        <select id="inpDureeUnite"><option value="jours" data-tr="jours">jours</option><option value="semaines" data-tr="semaines">semaines</option><option value="mois" data-tr="mois">mois</option></select>
+      </div>
+      <div class="tog-row" onclick="toggleUrgent()"><div class="tog" id="togUrgent"></div><span data-tr="⚡ Marquer comme urgent">⚡ Marquer comme urgent</span></div>
+      <div class="tog-row" id="togRowImg" onclick="toggleImg()"><div class="tog" id="togImg"></div><span data-tr="Ajouter une image (optionnel)">Ajouter une image (optionnel)</span></div>
+      <div id="uploadZone" style="display:none">
+        <div class="upload-zone" onclick="document.getElementById('fiForm').click()">
+          <div class="uz-icon">🖼️🎥</div><div class="uz-txt">Choisir une photo ou une vidéo</div><div class="uz-sub">JPG · PNG · MP4 · max ~700 Ko</div>
+        </div>
+        <input type="file" id="fiForm" accept="image/*,video/*" style="display:none" onchange="previewImgSimple(event)">
+        <img id="imgPrevSimple" style="display:none;width:100%;border-radius:10px;margin-top:8px;max-height:300px;object-fit:contain;background:#f2f2f2;">
+      </div>
+    </div>
+
+    <button class="btn-envoyer" id="btnEnvoyer" onclick="publierOffre()" style="display:none;" data-tr="📢 Publier maintenant">📢 Publier maintenant</button>
+  </div>
+</div>
+
+<script>
+function log(t){
+  console.log(new Date().toLocaleTimeString() + ' — ' + t);
+}
+log('1. Script démarré ✅');
+window.addEventListener('error', e => log('❌ Erreur JS : ' + e.message + ' (' + (e.filename||'').split('/').pop() + ':' + e.lineno + ')'));
+</script>
+
+<script src="archive.js"></script>
+<script src="translations-app.js"></script>
+<script src="qui-a-aime.js"></script>
+<script src="filigrane.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js" onload="log('2. app chargée ✅')" onerror="log('❌ échec app')"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-auth-compat.js" onload="log('3. auth chargée ✅')" onerror="log('❌ échec auth')"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore-compat.js" onload="log('4. firestore chargée ✅')" onerror="log('❌ échec firestore')"></script>
+
+<script>
+log('5. Dernier bloc atteint ✅');
+const firebaseConfig = {
+  apiKey: "AIzaSyBS_6CJN7Fu50pMu98sjuRxQetUcLu9l9w",
+  authDomain: "artiroyce-f42e4.firebaseapp.com",
+  projectId: "artiroyce-f42e4",
+  storageBucket: "artiroyce-f42e4.firebasestorage.app",
+  messagingSenderId: "588140774605",
+  appId: "1:588140774605:web:b69cf8740c2fe5f1d59584"
+};
+firebase.initializeApp(firebaseConfig);
+const auth = firebase.auth();
+const db = firebase.firestore();
+db.settings({ experimentalForceLongPolling: true });
+log('6. Firebase initialisé ✅');
+
+// Reprend le même correctif qu'Actualités : cette page peut tourner en iframe
+// dans accueil.html, et le bandeau du parent (logo, onglets) recouvre le haut
+// de notre page. On calcule sa hauteur réelle et on pousse toute la page en
+// dessous via un spacer, au lieu d'un top fixé en dur (ce qui causait le
+// tremblement observé).
+function getEmbedTopOffsetPx() {
+  try {
+    if (window.parent && window.parent !== window && window.parent.document) {
+      const topParent = window.parent.document.getElementById('topH');
+      if (topParent) return topParent.getBoundingClientRect().height;
+    }
+  } catch (e) { /* parent inaccessible : offset = 0 */ }
+  return 0;
+}
+function ajusterBarreFixe() {
+  const decalage = getEmbedTopOffsetPx();
+  const barre = document.querySelector('.barre-fixe-offres');
+  if (!barre) return;
+  barre.style.top = decalage + 'px';
+  const spacer = document.getElementById('barreSpacer');
+  if (spacer) spacer.style.height = (decalage + barre.offsetHeight) + 'px';
+}
+window.addEventListener('load', ajusterBarreFixe);
+setTimeout(ajusterBarreFixe, 100);
+setTimeout(ajusterBarreFixe, 600);
+
+let currentUser = null;
+
+auth.onAuthStateChanged(async user => {
+  log('7. Connexion : ' + (user ? user.uid : 'AUCUN'));
+  if (!user) { log('❌ Pas connecté, impossible de charger le profil'); return; }
+  currentUser = user;
+  document.querySelectorAll('.me-online-dot').forEach(function(d){d.style.display='block';});
+  currentUser.nomAffiche = user.email ? user.email.split('@')[0] : 'Moi';
+  try {
+    const snap = await db.collection('utilisateurs').doc(user.uid).get();
+    if (snap.exists) {
+      const d = snap.data();
+      currentUser.nomAffiche = (d.nom && d.nom.trim()) || (d.prenom && d.prenom.trim()) || currentUser.nomAffiche || TR('Membre ArtiRoyce');
+      currentUser.role = d.role || 'visiteur';
+      currentUser.verifie = currentUser.role !== 'visiteur';
+      currentUser.ville = d.ville || '';
+      currentUser.photoAvatar = d.photoAvatar || '';
+      currentUser.estVisiteur = (d.role === 'visiteur'); // seulement les vrais comptes « Visiteur »
+      currentUser.paysPrefixe = extraireIndicatifTelephone(d.telephone);
+      log('7b. Profil lu ✅ · ' + currentUser.nomAffiche + ' (' + currentUser.role + ')');
+    }
+  } catch (e) {
+    log('7bis. Échec lecture profil : ' + e.message);
+  }
+  afficherMonAvatarOffres();
+  await chargerSuivisOffres();
+  await chargerMesReactionsOffres();
+  chargerOffres();
+});
+
+// Mon avatar à côté de « Publier… » : ma photo de profil si j'en ai une, sinon mon initiale.
+function afficherMonAvatarOffres(){
+  const av = document.getElementById('cpAv');
+  if (av && currentUser) {
+    const initiale = escapeHtml((currentUser.nomAffiche || '?')[0].toUpperCase());
+    av.innerHTML = currentUser.photoAvatar ? '<img class="av-photo" src="' + escapeHtml(currentUser.photoAvatar) + '" alt="">' : initiale;
+    av.style.cursor = 'pointer';
+    av.onclick = () => __voirProfil(currentUser.uid);
+  }
+  // Visiteurs : la barre « Publier » indique que c'est réservé aux professionnels.
+  if (currentUser && currentUser.estVisiteur) {
+    const b = document.getElementById('cpInputBtn');
+    if (b) { b.setAttribute('data-tr', 'Publication réservée aux professionnels'); b.textContent = TR('Publication réservée aux professionnels'); }
+  }
+}
+
+// Approximation de l'indicatif pays à partir du numéro de téléphone (3 premiers
+// chiffres), utilisé pour le palier "même pays" du classement du fil.
+function extraireIndicatifTelephone(telephone){
+  // Indicatif du pays, que le numéro soit écrit avec ou sans +229.
+  // Un numéro local (commençant par 0, ou 10 chiffres max sans +) = Bénin (229).
+  const brut = String(telephone || '').trim();
+  if (!brut) return '';
+  const chiffres = brut.replace(/\D/g, '');
+  if (brut.startsWith('+')) return chiffres.slice(0, 3);
+  if (chiffres.startsWith('00')) return chiffres.slice(2, 5);
+  if (chiffres.startsWith('0') || chiffres.length <= 10) return '229';
+  return chiffres.slice(0, 3);
+}
+// Anciennes publications enregistrées avec un indicatif "local" (ex. 016) = Bénin.
+function normPays(x){ x = String(x || ''); return x && x[0] === '0' ? '229' : x; }
+
+// Suivi propre à Offres, indépendant des autres sections (Actualités a le sien).
+// Stocké dans utilisateurs/{moi}/suivisOffres/{auteurUid}.
+let followedUidsOffres = new Set();
+async function chargerSuivisOffres(){
+  try {
+    if (!currentUser) return;
+    const snap = await db.collection('utilisateurs').doc(currentUser.uid).collection('suivisOffres').get();
+    followedUidsOffres = new Set(snap.docs.map(d => d.id));
+    log('7c. Suivis (Offres) chargés ✅ (' + followedUidsOffres.size + ')');
+  } catch (e) {
+    log('❌ Erreur chargement suivis : ' + e.message);
+  }
+}
+async function toggleSuivreOffre(auteurUid, event){
+  if (event) event.stopPropagation();
+  if (!currentUser || auteurUid === currentUser.uid) return;
+  const ref = db.collection('utilisateurs').doc(currentUser.uid).collection('suivisOffres').doc(auteurUid);
+  try {
+    if (followedUidsOffres.has(auteurUid)) {
+      await ref.delete();
+      followedUidsOffres.delete(auteurUid);
+      // Compteur « Abonnés » du profil (même liste que l'Accueil et le Fil Presse).
+      db.collection('abonnements').doc(currentUser.uid + '_' + auteurUid).delete().catch(() => {});
+    } else {
+      await ref.set({ depuis: firebase.firestore.FieldValue.serverTimestamp() });
+      followedUidsOffres.add(auteurUid);
+      db.collection('abonnements').doc(currentUser.uid + '_' + auteurUid).set({ follower: currentUser.uid, followed: auteurUid, createdAt: firebase.firestore.FieldValue.serverTimestamp() }).catch(() => {});
+      window.ArNotif && ArNotif.envoyer({ dest: auteurUid, type: 'abonne', page: 'profil', unique: true });
+    }
+    // On ne re-trie pas le fil tout de suite : ça bougerait les publications sous les
+    // doigts pendant qu'on lit. Le nouveau classement s'appliquera au prochain
+    // rafraîchissement naturel du fil. On se contente de mettre à jour ce bouton.
+    document.querySelectorAll('.ph-follow[data-uid="' + auteurUid + '"]').forEach(btn => {
+      const suivi = followedUidsOffres.has(auteurUid);
+      btn.classList.toggle('suivi', suivi);
+      btn.textContent = suivi ? TR('Suivi(e)') : TR('+ Suivre');
+    });
+  } catch (e) {
+    log('❌ Erreur suivi : ' + e.message);
+  }
+}
+
+// Chaque offre reçoit un nombre aléatoire figé une seule fois (mémorisé ici),
+// au lieu d'être re-mélangée à chaque rafraîchissement du fil.
+const _ordreAleatoireStable = {};
+function ordreAleatoireStable(id){
+  if (!(id in _ordreAleatoireStable)) _ordreAleatoireStable[id] = Math.random();
+  return _ordreAleatoireStable[id];
+}
+function melangerAleatoirement(liste){
+  return liste.slice().sort((a, b) => ordreAleatoireStable(a.id) - ordreAleatoireStable(b.id));
+}
+
+/* Classement du fil par paliers de priorité — aligné sur le classement
+   d'Accueil (mêmes règles, mêmes délais), avec un palier supplémentaire pour
+   ses propres offres/demandes fraîches :
+   1. Mes propres offres/demandes, publiées il y a moins de 72h → priorité
+      max, pour éviter qu'une offre qu'on vient de poster disparaisse
+      instantanément dans la masse.
+   2. Suivis ACTIFS (publié il y a moins de 15 jours) → priorité, triés du
+      plus récent au plus ancien.
+   3. Même pays ACTIF (publié il y a moins de 24h) → priorité temporaire,
+      triés du plus récent au plus ancien.
+   4. La masse (tout le reste — y compris mes propres offres passé 72h, ou un
+      suivi/compatriote devenu inactif) → mélange aléatoire, qui se
+      rafraîchit à chaque visite (pas figé indéfiniment, rien n'est jamais
+      supprimé par ce classement).
+   Protégé par son propre détecteur d'erreur : en cas de souci, on revient
+   simplement à l'ordre par date, le fil ne se bloque jamais à cause de ça. */
+function trierOffresParPriorite(liste){
+  try {
+    if (!currentUser || !Array.isArray(liste) || liste.length < 2) return liste;
+    const maintenant = Date.now();
+    const tsOffre = (o) => (o.createdAt && o.createdAt.toMillis) ? o.createdAt.toMillis() : 0;
+    const publieeDepuisMoinsDe = (o, fenetreMs) => tsOffre(o) > 0 && (maintenant - tsOffre(o)) <= fenetreMs;
+
+    const mesOffresRecentes = [], suivisActifs = [], paysActifs = [], masse = [];
+    liste.forEach(o => {
+      const estMoi = o.auteurUid === currentUser.uid;
+      const estSuivi = !!(o.auteurUid && followedUidsOffres.has(o.auteurUid));
+      const memePays = !!(currentUser.paysPrefixe && o.paysPrefixe && normPays(o.paysPrefixe) === currentUser.paysPrefixe);
+
+      if (estMoi && publieeDepuisMoinsDe(o, SOIXANTE_DOUZE_H_MS)) mesOffresRecentes.push(o);
+      else if (estSuivi && publieeDepuisMoinsDe(o, QUINZE_JOURS_MS)) suivisActifs.push(o);
+      else if (memePays && publieeDepuisMoinsDe(o, VINGT_QUATRE_H_MS)) paysActifs.push(o);
+      else masse.push(o);
+    });
+    function triParFraicheur(a, b) {
+      const diff = tsOffre(b) - tsOffre(a);
+      if (diff !== 0) return diff;
+      return ordreAleatoireStable(a.id) - ordreAleatoireStable(b.id);
+    }
+    mesOffresRecentes.sort(triParFraicheur);
+    suivisActifs.sort(triParFraicheur);
+    paysActifs.sort(triParFraicheur);
+    return mesOffresRecentes.concat(suivisActifs, paysActifs, melangerAleatoirement(masse));
+  } catch (e) {
+    log('❌ Tri par priorité : ' + e.message + ', retour à l\'ordre par date');
+    return liste;
+  }
+}
+
+const TAILLE_LOT = 6;
+let mesReactionsOffres = {};
+let mesReactionsCommentaires = {};
+let _commentsOuverts = new Set();
+let _replyingTo = {};
+let _reactionEnCours = {};
+let listeCorbeille = [];
+const QUINZE_JOURS_MS = 15 * 24 * 60 * 60 * 1000;
+const SOIXANTE_DOUZE_H_MS = 72 * 60 * 60 * 1000;
+const VINGT_QUATRE_H_MS = 24 * 60 * 60 * 1000;
+
+function toast(msg){
+  const el = document.getElementById('toastEl');
+  if (!el) return;
+  el.textContent = msg;
+  el.className = 'toast show';
+  setTimeout(() => el.className = 'toast', 2200);
+}
+let nombreAffiches = TAILLE_LOT;
+let toutesLesOffres = [];
+let observateur = null;
+let filtreActif = 'tout';
+let termeRecherche = '';
+
+const palettes = ['#e63224','#27a945','#1a5276','#8e44ad','#d35400','#16a085','#c0392b','#2980b9','#7d3c98','#229954'];
+
+function escapeHtml(s){
+  return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+
+// Photos de profil des auteurs (lues en même temps que le point vert « en ligne »).
+const _photosAuteurs = {};
+function poserPhotoAuteur(uid, photo){
+  if (!photo || _photosAuteurs[uid] === photo) return;
+  _photosAuteurs[uid] = photo;
+  document.querySelectorAll('.ph-av[data-av="' + uid + '"]').forEach(av => {
+    let img = av.querySelector('.av-photo');
+    if (!img) { img = document.createElement('img'); img.className = 'av-photo'; img.alt = ''; av.insertBefore(img, av.querySelector('.ph-vb') || av.querySelector('.online-dot')); }
+    img.src = photo;
+  });
+}
+function creerAvatarHTML(nom, verifie, uid){
+  const initiale = (nom || '?')[0].toUpperCase();
+  const couleur = palettes[initiale.charCodeAt(0) % palettes.length];
+  const photo = uid && _photosAuteurs[uid];
+  return '<div class="ph-av" data-av="' + (uid || '') + '" style="background:' + couleur + '" onclick="__voirProfil(\'' + (uid || '') + '\')">' + escapeHtml(initiale)
+    + (photo ? '<img class="av-photo" src="' + escapeHtml(photo) + '" alt="">' : '')
+    + (verifie ? '<span class="ph-vb">✔</span>' : '')
+    + '<div class="online-dot" data-author="' + (uid || '') + '"></div>'
+    + '</div>';
+}
+
+function __voirProfil(uid){
+  if (!uid) return;
+  try {
+    if (window.parent && window.parent !== window && window.parent.goUserProfile) {
+      window.parent.goUserProfile(uid);
+      return;
+    }
+  } catch (e) {}
+  window.location.href = 'profil.html?uid=' + uid;
+}
+
+function tempsDepuis(ms){
+  const diff = Date.now() - ms;
+  const m = Math.floor(diff / 60000);
+  if (m < 1) return TR('il y a peu');
+  if (m < 60) return TR('il y a {n}min', {n: m});
+  const h = Math.floor(m / 60);
+  if (h < 24) return TR('il y a {n}h', {n: h});
+  const j = Math.floor(h / 24);
+  if (j < 7) return TR('il y a {n}j', {n: j});
+  const s = Math.floor(j / 7);
+  if (s < 4) return TR('il y a {n} sem.', {n: s});
+  return TR('il y a {n} mois', {n: Math.floor(j / 30)});
+}
+
+function premiereVille(ville){
+  if (!ville) return '';
+  return String(ville).split(/[,\s]+/)[0] || '';
+}
+
+// Point vert "en ligne" — même règle sur toutes les pages : un signal "je suis là"
+// reçu il y a moins de 60 secondes (le plus récent des deux champs de présence).
+// Rafraîchi automatiquement toutes les 60 s tant que la page est visible.
+const SEUIL_EN_LIGNE_MS = 60000;
+function dernierSignalMs(d){
+  if (!d) return 0;
+  let m = 0;
+  ['derniereVue','derniereActivite'].forEach(k => {
+    const v = d[k]; if (!v) return;
+    const t = v.toDate ? v.toDate().getTime() : new Date(v).getTime();
+    if (t > m) m = t;
+  });
+  return m;
+}
+async function marquerAuteursEnLigne(){
+  const dots = document.querySelectorAll('.online-dot[data-author]');
+  const uids = [...new Set(Array.from(dots).map(d => d.dataset.author).filter(Boolean))];
+  for (const uid of uids) {
+    if (uid === 'artiroyce_presse') continue;
+    try {
+      const uSnap = await db.collection('utilisateurs').doc(uid).get();
+      const ms = uSnap.exists ? dernierSignalMs(uSnap.data()) : 0;
+      if (uSnap.exists) poserPhotoAuteur(uid, uSnap.data().photoAvatar);
+      const enLigne = ms > 0 && (Date.now() - ms) < SEUIL_EN_LIGNE_MS;
+      document.querySelectorAll('.online-dot[data-author="' + uid + '"]').forEach(d => d.style.display = enLigne ? 'block' : 'none');
+    } catch (e) {}
+  }
+}
+setInterval(function(){ if (document.visibilityState === 'visible' && typeof db !== 'undefined' && db) marquerAuteursEnLigne(); }, 60000);
+let currentModele = 'demande';
+let urgentOn = false;
+let imgOn = false;
+let imgOnTexte = false;
+let imgBase64 = '';
+let imgBase64Txt = '';
+
+function ouvrirPanneau(type){
+  if (currentUser && currentUser.estVisiteur) { toast(TR('La publication est réservée aux professionnels')); return; }
+  document.getElementById('panelPublier').classList.add('open');
+  const carte = document.querySelector('.m-card[data-m="' + type + '"]');
+  if (carte) selModele(carte, type);
+}
+function fermerPanneau(){
+  document.getElementById('panelPublier').classList.remove('open');
+}
+
+function selModele(el, type){
+  document.querySelectorAll('.m-card').forEach(c => c.classList.remove('sel'));
+  el.classList.add('sel');
+  currentModele = type;
+  document.getElementById('btnEnvoyer').style.display = 'block';
+  const m2 = document.getElementById('m2preview');
+  const formZone = document.getElementById('formZone');
+  const zoneTexte = document.getElementById('zoneTexte');
+  const togRowImg = document.getElementById('togRowImg');
+  m2.style.display = 'none';
+  document.getElementById('imgPrev').style.display = 'none';
+  zoneTexte.style.display = 'none';
+  formZone.style.display = 'block';
+  togRowImg.style.display = 'flex';
+  if (type === 'photo') {
+    m2.style.display = 'block';
+    togRowImg.style.display = 'none';
+    document.getElementById('uploadZone').style.display = 'none';
+  } else if (type === 'texte') {
+    formZone.style.display = 'none';
+    zoneTexte.style.display = 'block';
+  }
+}
+
+function toggleUrgent(){
+  urgentOn = !urgentOn;
+  document.getElementById('togUrgent').classList.toggle('on', urgentOn);
+}
+function toggleImg(){
+  imgOn = !imgOn;
+  document.getElementById('togImg').classList.toggle('on', imgOn);
+  document.getElementById('uploadZone').style.display = imgOn ? 'block' : 'none';
+}
+function toggleImgTexte(){
+  imgOnTexte = !imgOnTexte;
+  document.getElementById('togImgTexte').classList.toggle('on', imgOnTexte);
+  document.getElementById('uploadZoneTexte').style.display = imgOnTexte ? 'block' : 'none';
+}
+// Gère aussi bien une photo qu'une vidéo choisie. Tout est stocké en base64
+// directement dans Firestore (pas de vrai serveur de stockage) — donc une
+// limite de taille est nécessaire, sinon la publication échouerait en
+// silence. Une vidéo ne peut pas être prévisualisée dans une balise <img>,
+// on affiche donc juste une confirmation textuelle pour elle.
+function gererFichierMedia(file, previewElId, callbackBase64){
+  if (!file) return;
+  const estVideo = file.type.startsWith('video/');
+  const limiteOctets = 700 * 1024;
+  if (file.size > limiteOctets) {
+    alert(estVideo
+      ? TR('Cette vidéo est trop lourde ({n} Ko). Elle doit rester sous ~700 Ko, choisissez un fichier plus léger ou plus court.', {n: Math.round(file.size/1024)})
+      : TR('Cette image est trop lourde ({n} Ko). Elle doit rester sous ~700 Ko, choisissez un fichier plus léger.', {n: Math.round(file.size/1024)}));
+    return;
+  }
+  const r = new FileReader();
+  r.onload = ev => {
+    callbackBase64(ev.target.result);
+    const el = document.getElementById(previewElId);
+    if (!el) return;
+    if (estVideo) {
+      el.style.display = 'none';
+      toast(TR('Vidéo sélectionnée ({nom})', {nom: file.name}));
+    } else {
+      el.src = ev.target.result;
+      el.style.display = 'block';
+    }
+  };
+  r.readAsDataURL(file);
+}
+function previewImg(e){
+  gererFichierMedia(e.target.files[0], 'imgPrev', v => {
+    imgBase64 = v;
+    document.getElementById('m2preview').style.display = 'none';
+  });
+}
+function previewImgSimple(e){
+  gererFichierMedia(e.target.files[0], 'imgPrevSimple', v => { imgBase64 = v; });
+}
+function previewImgTexte(e){
+  gererFichierMedia(e.target.files[0], 'imgPrevTexte', v => { imgBase64Txt = v; });
+}
+
+function toggleSearch(){
+  const barre = document.getElementById('searchBar');
+  const ouvert = barre.classList.toggle('open');
+  if (ouvert) {
+    setTimeout(() => document.getElementById('searchInput').focus(), 150);
+  } else {
+    document.getElementById('searchInput').value = '';
+    termeRecherche = '';
+    nombreAffiches = TAILLE_LOT;
+    afficherOffres();
+  }
+}
+function onSearchInput(){
+  termeRecherche = document.getElementById('searchInput').value.trim().toLowerCase();
+  nombreAffiches = TAILLE_LOT;
+  afficherOffres();
+}
+
+function choisirFiltre(el){
+  document.querySelectorAll('.filtre-pill').forEach(p => p.classList.remove('active'));
+  el.classList.add('active');
+  filtreActif = el.dataset.f;
+  nombreAffiches = TAILLE_LOT;
+  afficherOffres();
+}
+
+// Chargement petit à petit : 30 offres d'abord, puis 30 de plus à chaque fois
+// qu'on arrive en bas du fil, jusqu'à la toute première offre publiée.
+const LOT_OFFRES_SERVEUR = 30;
+let limiteOffres = LOT_OFFRES_SERVEUR;
+let _offresPeutEnAvoirPlus = false;
+let _chargementPlusOffres = false;
+let _stopOffres = null;
+
+function chargerPlusOffres(){
+  if (_chargementPlusOffres || !_offresPeutEnAvoirPlus) return;
+  _chargementPlusOffres = true;
+  limiteOffres += LOT_OFFRES_SERVEUR;
+  const zone = document.getElementById('feedOffres');
+  if (zone && !document.getElementById('offresPlus')) {
+    const d = document.createElement('div');
+    d.id = 'offresPlus'; d.className = 'ar-charge'; d.style.minHeight = '0';
+    d.innerHTML = '<div class="ar-spin"></div>' + TR('Chargement d’autres offres…');
+    zone.appendChild(d);
+  }
+  chargerOffres();
+}
+
+function chargerOffres(){
+  log('8. Chargement des offres depuis Firestore… (jusqu\'à ' + limiteOffres + ')');
+  if (_stopOffres) { _stopOffres(); _stopOffres = null; }
+  _stopOffres = db.collection('offres').orderBy('createdAt','desc').limit(limiteOffres).onSnapshot(snap => {
+    _offresPeutEnAvoirPlus = snap.size >= limiteOffres;
+    const toutes = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+    const brut = toutes.filter(o => !o.corbeille);
+    listeCorbeille = toutes.filter(o => o.corbeille && currentUser && o.auteurUid === currentUser.uid);
+    const maintenant = Date.now();
+    listeCorbeille
+      .filter(o => o.corbeilleDepuis && (maintenant - new Date(o.corbeilleDepuis).getTime()) > QUINZE_JOURS_MS)
+      .forEach(o => { const r = db.collection('offres').doc(o.id); (window.ArArchive ? ArArchive.supprimer(r, { type: 'offre', raison: 'corbeille_15_jours' }) : r.delete()).catch(e => log('❌ Purge corbeille : ' + e.message)); });
+
+    // On ne reconstruit tout le fil (perte de position, clignotement) que si la
+    // LISTE elle-même a changé (nouvelle offre, suppression). Si seuls des
+    // compteurs ont bougé (J'aime, partages, candidatures d'une offre déjà
+    // affichée), on patche juste ces chiffres sur place, sans rien reconstruire.
+    const nouveauxIds = brut.map(o => o.id).join(',');
+    const ancienIds = toutesLesOffres.map(o => o.id).join(',');
+    const structurel = nouveauxIds !== ancienIds;
+
+    if (_chargementPlusOffres) {
+      // Offres plus anciennes : ajoutées À LA SUITE, sans déplacer celles déjà affichées.
+      const parId = new Map(brut.map(o => [o.id, o]));
+      const dejaLa = toutesLesOffres.filter(o => parId.has(o.id)).map(o => parId.get(o.id));
+      const connus = new Set(dejaLa.map(o => o.id));
+      toutesLesOffres = dejaLa.concat(trierOffresParPriorite(brut.filter(o => !connus.has(o.id))));
+    } else {
+      toutesLesOffres = trierOffresParPriorite(brut);
+    }
+    log('9. Offres reçues ✅ (' + toutesLesOffres.length + ')');
+
+    if (_chargementPlusOffres) {
+      _chargementPlusOffres = false;
+      nombreAffiches += TAILLE_LOT;
+      afficherOffres();
+    } else if (structurel) {
+      nombreAffiches = TAILLE_LOT;
+      afficherOffres();
+    } else {
+      patcherCompteursOffres(brut);
+    }
+    afficherCorbeilleOffres();
+  }, err => {
+    _chargementPlusOffres = false;
+    const p = document.getElementById('offresPlus'); if (p) p.remove();
+    log('❌ Erreur Firestore : ' + err.message);
+  });
+}
+
+// Met à jour les chiffres (J'aime, candidatures) directement dans le DOM,
+// sans reconstruire les cartes — évite tout saut ou changement d'apparence
+// d'une autre publication pendant qu'on interagit avec celle-ci.
+function patcherCompteursOffres(brut){
+  brut.forEach(o => {
+    const likeEl = document.getElementById('likecount-' + o.id);
+    if (likeEl) likeEl.textContent = (mesReactionsOffres[o.id] || '👍') + ' ' + (o.likes || 0);
+    const candEl = document.getElementById('cand-' + o.id);
+    if (candEl) candEl.textContent = texteCandidatures(o.candidatures);
+  });
+}
+
+/* ── Correspondance emoji → couleur/label façon Facebook ── */
+function texteCandidatures(n){ n = n || 0; return TR(n > 1 ? '👥 {n} candidatures' : '👥 {n} candidature', {n: n}); }
+function texteCommPart(nc, np){ nc = nc || 0; np = np || 0; return TR(nc > 1 ? '{n} commentaires' : '{n} commentaire', {n: nc}) + ' · ' + TR(np > 1 ? '{n} partages' : '{n} partage', {n: np}); }
+function _reactionMeta(emoji){
+  const map = {
+    '❤️': { cls: 'reacted-coeur',  label: TR("J'aime"), icon: '❤️' },
+    '👍': { cls: 'reacted-super',  label: TR('Super'),  icon: '👍' },
+    '😮': { cls: 'reacted-wow',    label: TR('Wow'),    icon: '😮' },
+    '😂': { cls: 'reacted-haha',   label: TR('Haha'),   icon: '😂' },
+    '🔥': { cls: 'reacted-feu',    label: TR('Feu'),    icon: '🔥' },
+    '😢': { cls: 'reacted-triste', label: TR('Triste'), icon: '😢' }
+  };
+  return map[emoji] || { cls: '', label: TR('Aimé'), icon: emoji };
+}
+const _reactedClasses = ['reacted-coeur','reacted-super','reacted-wow','reacted-haha','reacted-triste','reacted-feu'];
+
+function afficherOffres(){
+  const scrollAvant = window.scrollY;
+  const zone = document.getElementById('feedOffres');
+  zone.innerHTML = '';
+  let liste = toutesLesOffres;
+  if (filtreActif === 'urgent') liste = liste.filter(o => o.urgent);
+  else if (filtreActif === 'offre') liste = liste.filter(o => o.type === 'offre' || o.type === 'texte' || o.type === 'photo');
+  else if (filtreActif === 'demande') liste = liste.filter(o => o.type === 'demande');
+  if (termeRecherche) {
+    liste = liste.filter(o => {
+      const hay = ((o.titre||'') + ' ' + (o.description||'') + ' ' + (o.ville||'') + ' ' + (o.budget||'')).toLowerCase();
+      return hay.includes(termeRecherche);
+    });
+  }
+  if (!liste.length) {
+    zone.innerHTML = '<div class="card"><p>' + TR('Aucune offre pour ce filtre.') + '</p></div>';
+    return;
+  }
+  const visibles = liste.slice(0, nombreAffiches);
+  const carouselNode = buildCoverCarouselOffres(liste);
+  const totalVisibles = visibles.length;
+  const useEveryFive = totalVisibles >= 5;
+  const midPoint = Math.max(1, Math.floor(totalVisibles / 2));
+  visibles.forEach((o, indexCarte) => {
+    const div = document.createElement('div');
+    div.className = 'card';
+    div.id = 'card-' + o.id;
+    div.style.position = 'relative';
+    const badgeType = o.type === 'demande' ? '<span class="badge demande">' + TR('🔴 Demande') + '</span>'
+      : o.type === 'texte' ? '<span class="badge offre">' + TR('📣 Annonce') + '</span>'
+      : '<span class="badge offre">' + TR('🟢 Offre') + '</span>';
+    const badgeUrgent = o.urgent ? '<span class="badge urgent">' + TR('⚡ Urgent') + '</span>' : '';
+    // Une vidéo s'affiche dans un vrai lecteur (avant, elle était mise dans une image et ne se voyait pas).
+    const estVideoOffre = /^data:video\//.test(o.imageUrl || '');
+    const imgHtml = !o.imageUrl ? '' : '<div class="arfig-zone" data-offre="' + o.id + '">' + (estVideoOffre
+      ? '<video src="' + o.imageUrl + '" controls playsinline preload="metadata" style="display:block;width:100%;max-height:420px;background:#000;"></video>'
+      : '<img src="' + o.imageUrl + '" style="display:block;width:100%;max-height:420px;object-fit:contain;background:#f2f2f2;">') + '</div>';
+    const flecheDl = o.imageUrl ? '<button class="arfig-dl-o" onclick="event.stopPropagation();menuEnregistrerOffre(\'' + o.id + '\')" title="' + TR('📥 Enregistrer sur le téléphone') + '">' + '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11"/><polyline points="7 10 12 15 17 10"/><path d="M5 20h14"/></svg>' + '</button>' : '';
+    const nomAff = o.auteurNom || TR('Utilisateur');
+    const statut = o.auteurVerifie ? TR('Professionnel') : TR('Visiteur');
+    const villeCourte = premiereVille(o.ville);
+    const tempsTxt = o.createdAt && o.createdAt.toMillis ? tempsDepuis(o.createdAt.toMillis()) : TR('à l\'instant');
+    const metaAuteur = statut + (villeCourte ? ' · ' + escapeHtml(villeCourte) : '') + ' · ' + tempsTxt;
+    const createdMs = o.createdAt && o.createdAt.toMillis ? o.createdAt.toMillis() : Date.now();
+    const expireMs = createdMs + (o.dureeDays || 30) * 24 * 3600 * 1000;
+    const joursRest = Math.ceil((expireMs - Date.now()) / (1000*3600*24));
+    const expiree = joursRest <= 0;
+    const validHtml = o.type === 'texte' ? '' : (expiree
+      ? '<div class="valid-row"><span class="dot off"></span><span class="vs expire">' + TR('Expirée') + '</span></div>'
+      : '<div class="valid-row"><span class="dot on"></span><span class="vs active">' + TR('Active') + '</span><span style="color:#65676b"> · ' + TR(joursRest > 1 ? '{n} jours restants' : '{n} jour restant', {n: joursRest}) + '</span></div>');
+    const candHtml = (o.type === 'texte' || expiree) ? '' : '<div class="cand" id="cand-' + o.id + '">' + texteCandidatures(o.candidatures) + '</div>';
+    // Même affichage pour tout le monde, y compris l'auteur de l'offre lui-même.
+    const actionsHtml = (o.type === 'texte' || expiree) ? (flecheDl ? '<div class="card-actions seule">' + flecheDl + '</div>' : '') : '<div class="card-actions">'
+      + '<button class="btn-c" onclick="contacterOffre(\'' + o.id + '\',\'' + escapeHtml(nomAff).replace(/'/g,"\\'") + '\',\'' + (o.auteurUid||'') + '\',' + (o.auteurVerifie?true:false) + ')">' + TR('💬 Message') + '</button>'
+      + '<button class="btn-a ' + (o.type==='offre'?'vert':'rouge') + '" onclick="postulerOffre(\'' + o.id + '\',' + (o.candidatures||0) + ')">' + (o.type==='offre'?TR("✋ Je veux"):TR('✅ Postuler')) + '</button>'
+      + flecheDl
+      + '</div>';
+    const menuSuppr = (currentUser && o.auteurUid === currentUser.uid)
+      ? '<span class="ph-more" onclick="toggleMenuPost(\'' + o.id + '\')">⋯</span>'
+        + '<div class="post-menu" id="menu-' + o.id + '"><div onclick="supprimerPublicationOffre(\'' + o.id + '\')">' + TR('🗑️ Mettre à la corbeille') + '</div></div>'
+      : '';
+    const enTeteAuteur = '<div class="ph">'
+      + creerAvatarHTML(nomAff, o.auteurVerifie, o.auteurUid)
+      + '<div class="ph-info" onclick="__voirProfil(\'' + (o.auteurUid||'') + '\')">'
+      +   '<div class="ph-name">' + escapeHtml(nomAff) + '</div>'
+      +   '<div class="ph-meta">' + metaAuteur + '</div>'
+      + '</div>'
+      + '<div class="ph-side">'
+      + (currentUser && o.auteurUid && o.auteurUid !== currentUser.uid
+          ? '<div class="ph-follow' + (followedUidsOffres.has(o.auteurUid) ? ' suivi' : '') + '" data-uid="' + o.auteurUid + '" onclick="toggleSuivreOffre(\'' + o.auteurUid + '\', event)">' + (followedUidsOffres.has(o.auteurUid) ? TR('Suivi(e)') : TR('+ Suivre')) + '</div>'
+          : '')
+      + '<div class="ph-badges">' + badgeType + badgeUrgent + '</div>'
+      + menuSuppr
+      + '</div>'
+      + '</div>';
+    const dejaAimeOffre = mesReactionsOffres[o.id];
+    const lignesActions = '<div class="pr-row">'
+      +   '<span class="pr-cnt" id="likecount-' + o.id + '" style="cursor:pointer" onclick="event.stopPropagation();window.ArQuiAime&&ArQuiAime.ouvrir(\'offres\',\'' + o.id + '\')">' + (dejaAimeOffre||'👍') + ' ' + (o.likes||0) + '</span>'
+      +   '<span class="pr-r" id="commcount-' + o.id + '">' + texteCommPart(0, o.partages) + '</span>'
+      + '</div>'
+      + '<div class="p-acts">'
+      +   '<div class="pab' + (dejaAimeOffre?' reacted ' + _reactionMeta(dejaAimeOffre).cls:'') + '" id="pb-' + o.id + '" onclick="window.__toggleReactPickerOffre(\'' + o.id + '\')">'
+      +     '<svg class="pb-ico-svg" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 9V5a3 3 0 00-3-3l-4 9v11h11.28a2 2 0 002-1.7l1.38-9a2 2 0 00-2-2.3H14zM7 22H4a2 2 0 01-2-2v-7a2 2 0 012-2h3"/></svg>'
+      +     '<span class="pb-ico-emoji" id="pbicon-' + o.id + '">' + (dejaAimeOffre?_reactionMeta(dejaAimeOffre).icon:'') + '</span>'
+      +     '<span id="pblabel-' + o.id + '">' + (dejaAimeOffre?_reactionMeta(dejaAimeOffre).label:TR("J'aime")) + '</span>'
+      +     '<div class="rpick" id="rp-' + o.id + '">'
+      +       '<div class="ro" data-e="❤️" onclick="event.stopPropagation();window.__sendReactionOffre(\'' + o.id + '\',\'❤️\',' + (o.likes||0) + ')"><span class="ro-e">❤️</span><span class="ro-l">' + TR("J'aime") + '</span></div>'
+      +       '<div class="ro" data-e="👍" onclick="event.stopPropagation();window.__sendReactionOffre(\'' + o.id + '\',\'👍\',' + (o.likes||0) + ')"><span class="ro-e">👍</span><span class="ro-l">' + TR('Super') + '</span></div>'
+      +       '<div class="ro" data-e="😮" onclick="event.stopPropagation();window.__sendReactionOffre(\'' + o.id + '\',\'😮\',' + (o.likes||0) + ')"><span class="ro-e">😮</span><span class="ro-l">' + TR('Wow') + '</span></div>'
+      +       '<div class="ro" data-e="😂" onclick="event.stopPropagation();window.__sendReactionOffre(\'' + o.id + '\',\'😂\',' + (o.likes||0) + ')"><span class="ro-e">😂</span><span class="ro-l">' + TR('Haha') + '</span></div>'
+      +       '<div class="ro" data-e="🔥" onclick="event.stopPropagation();window.__sendReactionOffre(\'' + o.id + '\',\'🔥\',' + (o.likes||0) + ')"><span class="ro-e">🔥</span><span class="ro-l">' + TR('Feu') + '</span></div>'
+      +       '<div class="ro" data-e="😢" onclick="event.stopPropagation();window.__sendReactionOffre(\'' + o.id + '\',\'😢\',' + (o.likes||0) + ')"><span class="ro-e">😢</span><span class="ro-l">' + TR('Triste') + '</span></div>'
+      +     '</div>'
+      +   '</div>'
+      +   '<button class="pab" onclick="toggleComments(\'' + o.id + '\')">'
+      +     '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg> ' + TR('Commenter')
+      +   '</button>'
+      +   '<button class="pab" onclick="partagerOffre(\'' + o.id + '\',' + (o.partages||0) + ')">'
+      +     '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg> ' + TR('Partager')
+      +   '</button>'
+      + '</div>'
+      + '<div class="comm-zone" id="commzone-' + o.id + '"></div>';
+    div.innerHTML = '<div class="card-body">' + enTeteAuteur
+      + '<h3>' + (o.titre||TR('(sans titre)')).replace(/</g,'&lt;') + '</h3>'
+      + '</div>'
+      + imgHtml
+      + '<div class="card-body bas">'
+      + '<p class="meta">' + (o.ville||'') + (o.budget ? ' · '+o.budget : '') + '</p>'
+      + validHtml + candHtml + actionsHtml
+      + lignesActions
+      + '</div>';
+    zone.appendChild(div);
+    if (carouselNode) {
+      if (useEveryFive) { if ((indexCarte+1) % 5 === 0) zone.appendChild(carouselNode.cloneNode(true)); }
+      else if ((indexCarte+1) === midPoint) { zone.appendChild(carouselNode); }
+    }
+  });
+  log('10. Rendu terminé ✅ (' + visibles.length + '/' + liste.length + ' affichées)');
+  if (carouselNode) wireCoverCarousel();
+  marquerAuteursEnLigne();
+  window.scrollTo(0, scrollAvant);
+  visibles.forEach(o => { if (_commentsOuverts.has(o.id)) { const z = document.getElementById('commzone-'+o.id); if (z) { z.style.display='block'; z.dataset.init='1'; construireZoneCommentaires(o.id, z); ecouterCommentaires(o.id); } } });
+  if (observateur) observateur.disconnect();
+  if (nombreAffiches < liste.length) {
+    observateur = new IntersectionObserver(entrees => {
+      if (entrees[0].isIntersecting) {
+        nombreAffiches += TAILLE_LOT;
+        afficherOffres();
+      }
+    }, { rootMargin: '400px' });
+    observateur.observe(document.getElementById('sentinelle'));
+  } else if (_offresPeutEnAvoirPlus) {
+    // Toutes les offres reçues sont affichées : on va chercher les suivantes.
+    observateur = new IntersectionObserver(entrees => {
+      if (entrees[0].isIntersecting) chargerPlusOffres();
+    }, { rootMargin: '400px' });
+    observateur.observe(document.getElementById('sentinelle'));
+  }
+}
+
+/* ── Réactions (J'aime avec 6 émojis) ── */
+window.__toggleReactPickerOffre = function (offreId){
+  document.querySelectorAll('.rpick.show').forEach(rp => { if (rp.id !== 'rp-' + offreId) rp.classList.remove('show'); });
+  document.getElementById('rp-' + offreId)?.classList.toggle('show');
+};
+document.addEventListener('click', function (e){
+  if (!e.target.closest('.pab')) document.querySelectorAll('.rpick.show').forEach(rp => rp.classList.remove('show'));
+});
+
+window.__sendReactionOffre = async function (offreId, emoji, likesActuels){
+  if (!currentUser) { toast(TR('Connectez-vous pour réagir')); return; }
+  if (_reactionEnCours[offreId]) return;
+  _reactionEnCours[offreId] = true;
+  document.getElementById('rp-' + offreId)?.classList.remove('show');
+  const prev = mesReactionsOffres[offreId] || '';
+  const btn = document.getElementById('pb-' + offreId);
+  const labelEl = document.getElementById('pblabel-' + offreId);
+  const iconEl = document.getElementById('pbicon-' + offreId);
+  const countEl = document.getElementById('likecount-' + offreId);
+  const reactRef = db.collection('offres').doc(offreId).collection('reactions').doc(currentUser.uid);
+  try {
+    if (prev === emoji) {
+      delete mesReactionsOffres[offreId];
+      const nouveauTotal = Math.max(0, likesActuels - 1);
+      if (btn) { btn.classList.remove('reacted', ..._reactedClasses); }
+      if (labelEl) labelEl.textContent = TR("J'aime");
+      if (iconEl) iconEl.textContent = '';
+      if (countEl) countEl.textContent = '👍 ' + nouveauTotal;
+      await reactRef.delete();
+      await db.collection('offres').doc(offreId).update({ likes: firebase.firestore.FieldValue.increment(-1) });
+    } else {
+      const delta = prev ? 0 : 1;
+      mesReactionsOffres[offreId] = emoji;
+      const nouveauTotal = likesActuels + delta;
+      const meta = _reactionMeta(emoji);
+      if (btn) { btn.classList.remove(..._reactedClasses); btn.classList.add('reacted', meta.cls); }
+      if (labelEl) labelEl.textContent = meta.label;
+      if (iconEl) iconEl.textContent = meta.icon;
+      if (countEl) countEl.textContent = emoji + ' ' + nouveauTotal;
+      await reactRef.set({ emoji, uid: currentUser.uid, createdAt: firebase.firestore.FieldValue.serverTimestamp() });
+      { const of = toutesLesOffres.find(x => x.id === offreId);
+        if (of) window.ArNotif && ArNotif.envoyer({ dest: of.auteurUid, type: 'reaction', page: 'offres', cibleId: offreId, extrait: emoji, unique: true }); }
+      if (delta) await db.collection('offres').doc(offreId).update({ likes: firebase.firestore.FieldValue.increment(1) });
+    }
+  } catch (e) {
+    log('❌ Erreur réaction : ' + e.message);
+    toast(TR("Erreur J'aime"));
+  } finally {
+    delete _reactionEnCours[offreId];
+  }
+};
+
+async function chargerMesReactionsOffres(){
+  try {
+    if (!currentUser) return;
+    const snap = await db.collectionGroup('reactions').where('uid','==',currentUser.uid).get();
+    mesReactionsOffres = {};
+    snap.forEach(d => {
+      const refOffre = d.ref.parent.parent;
+      if (refOffre && refOffre.parent && refOffre.parent.id === 'offres') {
+        mesReactionsOffres[refOffre.id] = d.data().emoji || true;
+      }
+    });
+    log('7d. Mes réactions chargées ✅ (' + Object.keys(mesReactionsOffres).length + ')');
+  } catch (e) {
+    mesReactionsOffres = {};
+  }
+}
+
+/* ── Partager ── */
+window.partagerOffre = async function (offreId, partagesActuels, direct){
+  // Avec une photo/vidéo : on propose aussi de l'enregistrer avec la marque ArtiRoyce.
+  const ofM = toutesLesOffres.find(x => x.id === offreId);
+  if (!direct && ofM && ofM.imageUrl && window.ArFiligrane) {
+    window.ArFiligrane.menu(TR('Partager'), [
+      { texte: TR('🔗 Partager'), action: () => window.partagerOffre(offreId, partagesActuels, true) },
+      { texte: TR('📥 Enregistrer sur le téléphone'), action: () => enregistrerMediaOffre(offreId) }
+    ]);
+    return;
+  }
+  try {
+    await db.collection('offres').doc(offreId).update({ partages: firebase.firestore.FieldValue.increment(1) });
+    toast(TR('Partagé'));
+    { const of = toutesLesOffres.find(x => x.id === offreId);
+      if (of) window.ArNotif && ArNotif.envoyer({ dest: of.auteurUid, type: 'partage', page: 'offres', cibleId: offreId, unique: true }); }
+  } catch (e) {
+    log('❌ Erreur partage : ' + e.message);
+  }
+};
+
+/* ── Commentaires (réponses imbriquées + suppression + modification) ── */
+
+/* ── Ouverture depuis une notification (accueil.html → cette page) ──
+   Montre la publication demandée (on affiche plus de publications si besoin),
+   la fait défiler à l'écran, la met en évidence et ouvre les commentaires. */
+let _pubAOuvrir = null, _pubMinuteur = null;
+window.addEventListener('message', function (e) {
+  if (!e.data || e.data.type !== 'ouvrirPublication' || !e.data.id) return;
+  _pubAOuvrir = { id: e.data.id, commentaires: !!e.data.commentaires, essais: 0, reset: false };
+  clearInterval(_pubMinuteur);
+  _pubMinuteur = setInterval(tenterOuverturePub, 400);
+  tenterOuverturePub();
+});
+function tenterOuverturePub() {
+  const d = _pubAOuvrir;
+  if (!d) { clearInterval(_pubMinuteur); return; }
+  if (++d.essais > 40) { _pubAOuvrir = null; clearInterval(_pubMinuteur); return; }
+  if (!d.reset) { d.reset = true; try { if (filtreActif !== 'tout' || termeRecherche) { filtreActif = 'tout'; termeRecherche = ''; document.querySelectorAll('.filtre-pill').forEach(p => p.classList.toggle('active', p.dataset.f === 'tout')); afficherOffres(); } } catch (err) {} }
+  const el = document.getElementById('card-' + d.id);
+  if (!el) { try { if (toutesLesOffres.some(x => x.id === d.id) && nombreAffiches < toutesLesOffres.length) { nombreAffiches += 12; afficherOffres(); } else if (!toutesLesOffres.some(x => x.id === d.id) && _offresPeutEnAvoirPlus) { nombreAffiches = toutesLesOffres.length; chargerPlusOffres(); } } catch (err) {} return; }
+  _pubAOuvrir = null; clearInterval(_pubMinuteur);
+  try { window.parent.postMessage({ type: 'publicationOuverte' }, '*'); } catch (err) {}
+  el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  el.style.transition = 'box-shadow .4s'; el.style.boxShadow = '0 0 0 3px #e63224';
+  setTimeout(function () { el.style.boxShadow = ''; }, 2200);
+  if (d.commentaires) { try { const z = document.getElementById('commzone-' + d.id); if (z && z.style.display !== 'block') window.toggleComments(d.id); } catch (err) {} }
+}
+
+window.toggleComments = function (offreId){
+  const zone = document.getElementById('commzone-' + offreId);
+  if (!zone) return;
+  const ouvert = zone.style.display === 'block';
+  zone.style.display = ouvert ? 'none' : 'block';
+  if (ouvert) _commentsOuverts.delete(offreId); else _commentsOuverts.add(offreId);
+  if (!ouvert && !zone.dataset.init) {
+    zone.dataset.init = '1';
+    construireZoneCommentaires(offreId, zone);
+    ecouterCommentaires(offreId);
+  }
+};
+
+function construireZoneCommentaires(offreId, zone){
+  zone.innerHTML =
+    '<div style="display:flex;gap:8px;align-items:center;margin-bottom:12px">'
+    + '<div style="width:32px;height:32px;border-radius:50%;background:linear-gradient(135deg,#7a1a12,var(--red));color:#fff;font-size:13px;font-weight:800;display:flex;align-items:center;justify-content:center;flex-shrink:0">'
+    + (currentUser ? (currentUser.photoAvatar ? '<img src="' + escapeHtml(currentUser.photoAvatar) + '" alt="" style="width:100%;height:100%;border-radius:50%;object-fit:cover">' : escapeHtml((currentUser.nomAffiche||'?')[0].toUpperCase())) : '?') + '</div>'
+    + '<input type="text" placeholder="' + TR('Ajouter un commentaire…') + '" id="cinput-' + offreId + '" style="flex:1;border:none;background:#f0f2f5;border-radius:22px;padding:8px 14px;font-size:13px;outline:none;font-family:inherit">'
+    + '<div style="cursor:pointer;font-size:17px;background:var(--red);color:#fff;width:42px;height:42px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex-shrink:0" onclick="envoyerCommentaireOffre(\'' + offreId + '\')">➤</div>'
+    + '</div>'
+    + '<div style="display:none;align-items:center;justify-content:space-between;background:#f0f2f5;border-radius:10px;padding:6px 10px;margin-bottom:8px;font-size:12px;color:#555" id="reply-indicator-' + offreId + '">'
+    + '<span id="reply-indicator-text-' + offreId + '"></span>'
+    + '<span style="cursor:pointer;font-weight:800;color:#8e8e8e;padding:0 4px" onclick="annulerReponseOffre(\'' + offreId + '\')">✕</span>'
+    + '</div>'
+    + '<div id="comm-list-' + offreId + '"></div>';
+  document.getElementById('cinput-' + offreId).addEventListener('keydown', e => {
+    if (e.key === 'Enter') window.envoyerCommentaireOffre(offreId);
+  });
+}
+
+function ecouterCommentaires(offreId){
+  db.collection('offres').doc(offreId).collection('commentaires').orderBy('createdAt','asc').onSnapshot(snap2 => {
+    const total = snap2.size;
+    const compteEl = document.getElementById('commcount-' + offreId);
+    const o = toutesLesOffres.find(x => x.id === offreId);
+    if (compteEl) compteEl.textContent = o ? texteCommPart(total, o.partages) : TR(total > 1 ? '{n} commentaires' : '{n} commentaire', {n: total});
+
+    const listEl = document.getElementById('comm-list-' + offreId);
+    if (!listEl) return;
+
+    const tous = [];
+    snap2.forEach(cd => tous.push({ id: cd.id, ...cd.data() }));
+    const parentDe = {};
+    tous.forEach(c => { parentDe[c.id] = c.parentId || null; });
+    function trouverRacine(id){ let cur = id, garde = 0; while (parentDe[cur] && garde < 20) { cur = parentDe[cur]; garde++; } return cur; }
+    const principaux = tous.filter(c => !c.parentId).sort((a,b) => {
+      const ta = a.createdAt?.toMillis ? a.createdAt.toMillis() : 0, tb = b.createdAt?.toMillis ? b.createdAt.toMillis() : 0;
+      return tb - ta;
+    });
+    const reponsesParRacine = {};
+    tous.filter(c => c.parentId).forEach(c => {
+      const racine = trouverRacine(c.id);
+      (reponsesParRacine[racine] = reponsesParRacine[racine] || []).push(c);
+    });
+
+    function construireCommentaireHTML(c, racineId){
+      const auteurOffre = (toutesLesOffres.find(x => x.id === offreId) || {}).auteurUid;
+      const estCreateur = c.uid === auteurOffre;
+      const estMoi = currentUser && c.uid === currentUser.uid;
+      const statut = estCreateur ? TR('Créateur') : (c.verifie ? TR('Professionnel') : TR('Visiteur'));
+      const initiale = (c.nom||'?')[0].toUpperCase();
+      const villeCourte = premiereVille(c.ville);
+      const dejaAime = mesReactionsCommentaires[c.id];
+      const wrap = document.createElement('div');
+      wrap.innerHTML =
+        '<div style="display:flex;gap:10px;margin-bottom:16px;align-items:flex-start;position:relative" id="crow-' + c.id + '">'
+        + '<div style="width:36px;height:36px;border-radius:50%;background:' + palettes[initiale.charCodeAt(0) % palettes.length] + ';flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;color:#fff;cursor:pointer;overflow:hidden" onclick="__voirProfil(\'' + (c.uid||'') + '\')">' + (c.uid && _photosAuteurs[c.uid] ? '<img src="' + escapeHtml(_photosAuteurs[c.uid]) + '" alt="" style="width:100%;height:100%;object-fit:cover">' : escapeHtml(initiale)) + '</div>'
+        + '<div style="flex:1;min-width:0">'
+        +   '<div style="display:flex;align-items:center;gap:6px;margin-bottom:3px;flex-wrap:wrap">'
+        +     '<span style="font-size:13px;font-weight:700;color:#555">' + escapeHtml(c.nom||TR('Anonyme')) + '</span>'
+        +     '<span style="font-size:11px;font-weight:700;color:#1a5276">· ' + statut + '</span>'
+        +   '</div>'
+        +   '<div style="font-size:14px;color:#222;line-height:1.45;margin-bottom:5px;word-break:break-word" id="ctxt-' + c.id + '">' + escapeHtml(c.texte === '📩 A postulé à cette offre' ? TR(c.texte) : c.texte) + '</div>'
+        +   '<div style="display:flex;align-items:center;gap:14px;font-size:12px;color:#8e8e8e">'
+        +     '<span>' + (villeCourte ? escapeHtml(villeCourte)+' · ' : '') + tempsDepuis(c.createdAt?.toMillis ? c.createdAt.toMillis() : Date.now()) + (c.modifie ? ' · ' + TR('modifié') : '') + '</span>'
+        +     '<span style="font-weight:700;cursor:pointer;color:' + (dejaAime?'#e63224':'#8e8e8e') + '" onclick="toggleAimeCommentaireOffre(\'' + offreId + '\',\'' + c.id + '\',' + (c.likes||0) + ')">' + (dejaAime?TR('Aimé'):TR("J'aime")) + '</span>'
+        +     '<span style="cursor:pointer;font-weight:700;color:#8e8e8e" onclick="repondreOffre(\'' + offreId + '\',\'' + racineId + '\',\'' + escapeHtml(c.nom||'').replace(/'/g,"\\'") + '\')">' + TR('Répondre') + '</span>'
+        +     (c.likes ? '<span style="margin-left:auto;color:#8e8e8e">' + c.likes + ' ❤️</span>' : '')
+        +     (estMoi ? '<span style="position:relative;display:inline-block;margin-left:' + (c.likes?'8px':'auto') + '"><span style="cursor:pointer;font-weight:900;color:#8e8e8e;padding:0 4px" onclick="toggleMenuComm(\'' + c.id + '\')">⋯</span>'
+              + '<div class="comm-menu" id="cmenu-' + c.id + '">'
+              + '<div onclick="commencerEditionCommentaire(\'' + offreId + '\',\'' + c.id + '\')">' + TR('✏️ Modifier') + '</div>'
+              + '<div class="cmm-suppr" onclick="supprimerCommentaireOffre(\'' + offreId + '\',\'' + c.id + '\')">' + TR('🗑️ Supprimer') + '</div>'
+              + '</div></span>' : '')
+        +   '</div>'
+        + '</div>'
+        + '</div>';
+      return wrap;
+    }
+
+    listEl.innerHTML = '';
+    principaux.forEach(c => {
+      listEl.appendChild(construireCommentaireHTML(c, c.id));
+      const reponses = reponsesParRacine[c.id] || [];
+      if (reponses.length) {
+        const repZone = document.createElement('div');
+        repZone.style.cssText = 'margin-left:30px;padding-left:14px;border-left:2px solid #eceef1;margin-bottom:10px';
+        const toggle2 = document.createElement('div');
+        toggle2.style.cssText = 'font-size:12px;font-weight:700;color:#65676b;cursor:pointer;margin-bottom:10px';
+        toggle2.innerHTML = TR(reponses.length > 1 ? 'Afficher {n} réponses ▾' : 'Afficher {n} réponse ▾', {n: reponses.length});
+        toggle2.onclick = () => {
+          const frag = document.createDocumentFragment();
+          reponses.forEach(r => frag.appendChild(construireCommentaireHTML(r, c.id)));
+          repZone.appendChild(frag);
+          toggle2.remove();
+        };
+        repZone.appendChild(toggle2);
+        listEl.appendChild(repZone);
+      }
+    });
+  });
+}
+
+window.envoyerCommentaireOffre = async function (offreId){
+  if (!currentUser) { toast(TR('Connectez-vous pour commenter')); return; }
+  const inp = document.getElementById('cinput-' + offreId);
+  const texte = inp?.value?.trim();
+  if (!texte) return;
+  inp.value = '';
+  const reponseA = _replyingTo[offreId] || null;
+  try {
+    await db.collection('offres').doc(offreId).collection('commentaires').add({
+      texte, nom: currentUser.nomAffiche||'Anonyme', uid: currentUser.uid,
+      verifie: !!currentUser.verifie, ville: currentUser.ville||'',
+      parentId: reponseA ? reponseA.commentId : null, createdAt: firebase.firestore.FieldValue.serverTimestamp(),
+      likes: 0
+    });
+    window.annulerReponseOffre(offreId);
+    // Notifications : l'auteur de l'offre, et l'auteur du commentaire auquel on répond.
+    (async () => {
+      const of = toutesLesOffres.find(x => x.id === offreId);
+      let cibleReponse = '';
+      if (reponseA && reponseA.commentId) {
+        try { const c = await db.collection('offres').doc(offreId).collection('commentaires').doc(reponseA.commentId).get(); cibleReponse = (c.data() || {}).uid || ''; } catch (e) {}
+        if (cibleReponse) window.ArNotif && ArNotif.envoyer({ dest: cibleReponse, type: 'reponse', page: 'offres', cibleId: offreId, extrait: texte });
+      }
+      if (of && of.auteurUid !== cibleReponse) window.ArNotif && ArNotif.envoyer({ dest: of.auteurUid, type: 'commentaire', page: 'offres', cibleId: offreId, extrait: texte });
+    })();
+  } catch (e) {
+    log('❌ Erreur commentaire : ' + e.message);
+  }
+};
+
+window.repondreOffre = function (offreId, racineId, nom){
+  _replyingTo[offreId] = { commentId: racineId, nom };
+  const ind = document.getElementById('reply-indicator-' + offreId);
+  const txt = document.getElementById('reply-indicator-text-' + offreId);
+  if (ind && txt) { txt.textContent = TR('Réponse à {nom}', {nom: nom}); ind.style.display = 'flex'; }
+  document.getElementById('cinput-' + offreId)?.focus();
+};
+window.annulerReponseOffre = function (offreId){
+  delete _replyingTo[offreId];
+  const ind = document.getElementById('reply-indicator-' + offreId);
+  if (ind) ind.style.display = 'none';
+};
+
+window.toggleAimeCommentaireOffre = async function (offreId, commentId, likesActuels){
+  if (!currentUser) { toast(TR('Connectez-vous pour réagir')); return; }
+  const ref = db.collection('offres').doc(offreId).collection('commentaires').doc(commentId);
+  try {
+    if (mesReactionsCommentaires[commentId]) {
+      delete mesReactionsCommentaires[commentId];
+      await ref.update({ likes: firebase.firestore.FieldValue.increment(-1) });
+    } else {
+      mesReactionsCommentaires[commentId] = true;
+      await ref.update({ likes: firebase.firestore.FieldValue.increment(1) });
+    }
+  } catch (e) {
+    log('❌ Erreur J\'aime commentaire : ' + e.message);
+  }
+};
+
+window.toggleMenuComm = function (commentId){
+  document.querySelectorAll('.comm-menu').forEach(m => { if (m.id !== 'cmenu-'+commentId) m.style.display = 'none'; });
+  const m = document.getElementById('cmenu-' + commentId);
+  if (m) m.style.display = m.style.display === 'block' ? 'none' : 'block';
+};
+document.addEventListener('click', function (e){
+  if (!e.target.closest('.comm-menu') && e.target.textContent !== '⋯') {
+    document.querySelectorAll('.comm-menu').forEach(m => m.style.display = 'none');
+  }
+});
+
+window.supprimerCommentaireOffre = async function (offreId, commentId){
+  if (!confirm(TR('Supprimer ce commentaire ?'))) return;
+  try {
+    const refCom = db.collection('offres').doc(offreId).collection('commentaires').doc(commentId);
+    await (window.ArArchive ? ArArchive.supprimer(refCom, { type: 'commentaire_offre' }) : refCom.delete());
+    toast(TR('Commentaire supprimé'));
+  } catch (e) {
+    log('❌ Erreur suppression commentaire : ' + e.message);
+    toast(TR('Erreur suppression'));
+  }
+};
+
+window.commencerEditionCommentaire = function (offreId, commentId){
+  document.getElementById('cmenu-' + commentId).style.display = 'none';
+  const zoneTexte = document.getElementById('ctxt-' + commentId);
+  if (!zoneTexte) return;
+  const ancien = zoneTexte.textContent;
+  zoneTexte.innerHTML = '<textarea id="cedit-' + commentId + '" style="width:100%;border:1.5px solid #e4e6eb;border-radius:8px;padding:6px 8px;font-size:14px;font-family:inherit;outline:none;resize:vertical;min-height:50px;">' + ancien + '</textarea>'
+    + '<div style="margin-top:6px;display:flex;gap:8px;">'
+    + '<span style="font-size:12px;font-weight:700;color:var(--red);cursor:pointer" onclick="validerEditionCommentaire(\'' + offreId + '\',\'' + commentId + '\')">' + TR('Enregistrer') + '</span>'
+    + '<span style="font-size:12px;font-weight:700;color:#8e8e8e;cursor:pointer" onclick="ecouterCommentaires(\'' + offreId + '\')">' + TR('Annuler') + '</span>'
+    + '</div>';
+};
+
+window.validerEditionCommentaire = async function (offreId, commentId){
+  const zoneEdit = document.getElementById('cedit-' + commentId);
+  const nouveauTexte = zoneEdit?.value?.trim();
+  if (!nouveauTexte) return;
+  try {
+    await db.collection('offres').doc(offreId).collection('commentaires').doc(commentId).update({ texte: nouveauTexte, modifie: true });
+    toast(TR('Commentaire modifié'));
+  } catch (e) {
+    log('❌ Erreur modification commentaire : ' + e.message);
+    toast(TR('Erreur modification'));
+  }
+};
+
+/* ── Suppression / corbeille des publications ── */
+window.toggleMenuPost = function (offreId){
+  document.querySelectorAll('.post-menu').forEach(m => { if (m.id !== 'menu-'+offreId) m.style.display = 'none'; });
+  const m = document.getElementById('menu-' + offreId);
+  if (m) m.style.display = m.style.display === 'block' ? 'none' : 'block';
+};
+document.addEventListener('click', function (e){
+  if (!e.target.closest('.ph-more') && !e.target.closest('.post-menu')) {
+    document.querySelectorAll('.post-menu').forEach(m => m.style.display = 'none');
+  }
+});
+
+window.supprimerPublicationOffre = async function (offreId){
+  if (!confirm(TR('Mettre cette offre à la corbeille ? Elle sera restaurable pendant 15 jours.'))) return;
+  try {
+    await db.collection('offres').doc(offreId).update({ corbeille: true, corbeilleDepuis: new Date().toISOString() });
+    toast(TR('Offre mise à la corbeille'));
+  } catch (e) {
+    log('❌ Erreur suppression : ' + e.message);
+  }
+};
+window.restaurerPublicationOffre = async function (offreId){
+  try {
+    await db.collection('offres').doc(offreId).update({ corbeille: false, corbeilleDepuis: null });
+    toast(TR('Offre restaurée'));
+  } catch (e) {
+    log('❌ Erreur restauration : ' + e.message);
+  }
+};
+
+window.supprimerDefinitivementOffre = async function (offreId){
+  if (!confirm(TR('Supprimer définitivement cette offre ? Cette action est irréversible.'))) return;
+  try {
+    const refOffre = db.collection('offres').doc(offreId);
+    await (window.ArArchive ? ArArchive.supprimer(refOffre, { type: 'offre' }) : refOffre.delete());
+    toast(TR('Offre supprimée définitivement'));
+  } catch (e) {
+    log('❌ Erreur suppression définitive : ' + e.message);
+  }
+};
+
+window.toggleCorbeille = function (){
+  document.getElementById('corbeilleListe').classList.toggle('open');
+};
+function afficherCorbeilleOffres(){
+  const toggle = document.getElementById('corbeilleToggle');
+  if (!listeCorbeille.length) { toggle.style.display = 'none'; document.getElementById('corbeilleListe').innerHTML = ''; return; }
+  toggle.style.display = 'flex';
+  document.getElementById('corbeilleLabel').textContent = TR('Corbeille ({n})', {n: listeCorbeille.length});
+  const liste = document.getElementById('corbeilleListe');
+  liste.innerHTML = '';
+  listeCorbeille.forEach(o => {
+    const restantMs = QUINZE_JOURS_MS - (Date.now() - new Date(o.corbeilleDepuis || Date.now()).getTime());
+    const joursRestants = Math.max(1, Math.ceil(restantMs / (24*60*60*1000)));
+    const item = document.createElement('div');
+    item.className = 'corbeille-item';
+    item.innerHTML = '<div class="corbeille-item-info">'
+      + '<div class="corbeille-item-titre">' + escapeHtml(o.titre||TR('Sans titre')) + '</div>'
+      + '<div class="corbeille-item-sub">' + TR(joursRestants > 1 ? 'Supprimée définitivement dans {n} jours' : 'Supprimée définitivement dans {n} jour', {n: joursRestants}) + '</div>'
+      + '</div>'
+      + '<button onclick="restaurerPublicationOffre(\'' + o.id + '\')">' + TR('Restaurer') + '</button>'
+      + '<button style="color:var(--red);" onclick="supprimerDefinitivementOffre(\'' + o.id + '\')">' + TR('Supprimer définitivement') + '</button>';
+    liste.appendChild(item);
+  });
+}
+
+/* ── Contacter / Postuler (repris de l'ancien code, adapté en mode compat) ── */
+window.contacterOffre = function (offreId, nomAuteur, auteurUid, auteurVerifie){
+  if (!currentUser) { toast(TR('Connectez-vous pour contacter')); return; }
+  if (!auteurUid) { toast(TR('Contact indisponible pour cette offre')); return; }
+  if (auteurUid === currentUser.uid) { toast(TR('Vous êtes l’auteur de cette offre')); return; }
+  try {
+    if (window.parent && window.parent !== window && window.parent.ouvrirChatDepuisOffre) {
+      window.parent.ouvrirChatDepuisOffre({ uid: auteurUid, nom: nomAuteur || TR('Utilisateur'), verifie: !!auteurVerifie });
+      return;
+    }
+  } catch (e) {}
+  toast(TR('Contact direct bientôt disponible, utilisez la messagerie ArtiRoyce pour le moment'));
+};
+
+window.postulerOffre = async function (offreId, candidaturesActuelles){
+  if (!currentUser) { toast(TR('Connectez-vous pour postuler')); return; }
+  if (!confirm(TR('Envoyer votre candidature pour cette offre ?'))) return;
+  try {
+    await db.collection('offres').doc(offreId).update({ candidatures: firebase.firestore.FieldValue.increment(1) });
+    { const of = toutesLesOffres.find(x => x.id === offreId);
+      if (of) window.ArNotif && ArNotif.envoyer({ dest: of.auteurUid, type: 'candidature', page: 'offres', cibleId: offreId, unique: true }); }
+    await db.collection('offres').doc(offreId).collection('commentaires').add({
+      texte: '📩 A postulé à cette offre',
+      nom: currentUser.nomAffiche || 'Anonyme',
+      uid: currentUser.uid,
+      verifie: !!currentUser.verifie,
+      ville: currentUser.ville || '',
+      parentId: null,
+      createdAt: firebase.firestore.FieldValue.serverTimestamp(),
+      likes: 0
+    });
+    toast(TR('Candidature envoyée !'));
+    const zone = document.getElementById('commzone-' + offreId);
+    if (zone && zone.style.display !== 'block') {
+      zone.style.display = 'block';
+      _commentsOuverts.add(offreId);
+      if (!zone.dataset.init) {
+        zone.dataset.init = '1';
+        construireZoneCommentaires(offreId, zone);
+        ecouterCommentaires(offreId);
+      }
+    }
+  } catch (e) {
+    log('❌ Erreur candidature : ' + e.message);
+    toast(TR('Erreur candidature'));
+  }
+};
+
+/* ── Carrousel "Offres en vedette" (repris de l'ancien code) ── */
+function buildCoverCarouselOffres(offresActives){
+  const avecImage = offresActives.filter(o => o.imageUrl && !o.photoProfil).slice(0, 12); // jamais de photo de profil dans le carrousel
+  if (!avecImage.length) return null;
+  const div = document.createElement('div');
+  div.className = 'cover-carousel-wrap';
+  const cards = avecImage.map(o => {
+    const titre = escapeHtml(o.titre || o.categorie || TR('Offre'));
+    const snippet = escapeHtml((o.description || o.ville || '').slice(0, 55));
+    const estVid = /^data:video\//.test(o.imageUrl || '');
+    return '<div class="cover-card" data-offre="' + o.id + '" onclick="__scrollToOffre(\'' + o.id + '\')">'
+      + (estVid ? '<video src="' + o.imageUrl + '" muted playsinline preload="metadata" style="width:100%;height:100%;object-fit:cover;display:block;pointer-events:none"></video>' : '<img src="' + o.imageUrl + '" loading="lazy">')
+      + '<div class="cover-card-overlay"><div class="cover-card-journal">' + titre + '</div><div class="cover-card-txt">' + snippet + '</div></div>'
+      + '</div>';
+  }).join('');
+  div.innerHTML = '<div class="cover-carousel-title">' + TR('Offres en vedette') + '</div><div class="cover-carousel">' + cards + '</div>';
+  return div;
+}
+
+window.__scrollToOffre = function (id){
+  const el = document.getElementById('card-' + id);
+  if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+};
+
+let _coverPausedUntil = 0;
+let _coverIntervalStarted = false;
+function wireCoverCarousel(){
+  if (_coverIntervalStarted) return;
+  _coverIntervalStarted = true;
+  setInterval(() => {
+    if (Date.now() < _coverPausedUntil) return;
+    document.querySelectorAll('.cover-carousel').forEach(track => {
+      const maxScroll = track.scrollWidth - track.clientWidth;
+      if (maxScroll <= 2) return;
+      if (track.scrollLeft >= maxScroll - 2) track.scrollTo({ left: 0, behavior: 'smooth' });
+      else track.scrollTo({ left: track.scrollLeft + 160, behavior: 'smooth' });
+    });
+  }, 3000);
+  document.addEventListener('touchstart', e => { if (e.target.closest('.cover-carousel')) _coverPausedUntil = Date.now() + 4000; }, { passive: true });
+  document.addEventListener('mousedown', e => { if (e.target.closest('.cover-carousel')) _coverPausedUntil = Date.now() + 4000; });
+}
+
+function publierOffre(){
+  if (!currentUser) { log('❌ Publication refusée : non connecté'); return; }
+  if (currentUser.estVisiteur) { toast(TR('La publication est réservée aux professionnels')); return; }
+  let data = {
+    auteurUid: currentUser.uid,
+    auteurNom: currentUser.nomAffiche || 'Anonyme',
+    auteurVerifie: !!currentUser.verifie,
+    paysPrefixe: currentUser.paysPrefixe || '',
+    createdAt: firebase.firestore.FieldValue.serverTimestamp(),
+    likes: 0,
+    partages: 0
+  };
+  if (currentModele === 'texte') {
+    const texte = document.getElementById('texteSimple').value.trim();
+    if (!texte) { alert(TR('Écrivez votre annonce.')); return; }
+    data.type = 'texte';
+    data.texte = texte;
+    data.titre = texte.substring(0,60);
+    data.dureeDays = 30;
+    data.ville = currentUser.ville || '';
+    if (imgBase64Txt) data.imageUrl = imgBase64Txt;
+  } else {
+    const titre = document.getElementById('inpTitre').value.trim();
+    if (!titre) { alert(TR('Le titre est obligatoire.')); return; }
+    let dureeVal = parseInt(document.getElementById('inpDureeVal').value) || 30;
+    const dureeUnite = document.getElementById('inpDureeUnite').value;
+    if (dureeUnite === 'semaines') dureeVal *= 7;
+    if (dureeUnite === 'mois') dureeVal *= 30;
+    data.type = currentModele;
+    data.titre = titre;
+    data.description = document.getElementById('inpDesc').value.trim();
+    data.categorie = document.getElementById('inpCateg').value;
+    data.ville = document.getElementById('inpVille').value.trim() || currentUser.ville || '';
+    data.budget = document.getElementById('inpBudget').value.trim();
+    data.dispo = document.getElementById('inpDispo').value.trim();
+    data.urgent = urgentOn;
+    data.dureeDays = dureeVal;
+    if (imgBase64) data.imageUrl = imgBase64;
+  }
+  const btn = document.getElementById('btnEnvoyer');
+  btn.disabled = true; btn.textContent = TR('Publication…');
+  db.collection('offres').add(data).then(() => {
+    log('11. Offre publiée ✅ (modèle : ' + currentModele + ')');
+    fermerPanneau();
+    btn.disabled = false; btn.textContent = TR('📢 Publier maintenant');
+    imgBase64 = ''; imgBase64Txt = '';
+  }).catch(err => {
+    log('❌ Erreur publication : ' + err.message);
+    btn.disabled = false; btn.textContent = TR('📢 Publier maintenant');
+  });
+}
+</script>
+<script src="notifications.js"></script>
+<script>
+/* ── Marque ArtiRoyce : tout ce qu'on enregistre depuis Offres porte la marque (comme Accueil, Actualités, Statuts, Élites). ── */
+function enregistrerMediaOffre(offreId){
+  const o = toutesLesOffres.find(x => x.id === offreId);
+  if (!o || !o.imageUrl || !window.ArFiligrane) return;
+  const pseudo = '@' + String(o.auteurNom || 'artiroyce').toLowerCase().split(' ')[0];
+  if (/^data:video\//.test(o.imageUrl)) window.ArFiligrane.enregistrerVideo(o.imageUrl, pseudo);
+  else window.ArFiligrane.enregistrerPhoto(o.imageUrl, pseudo);
+}
+function menuEnregistrerOffre(offreId){
+  if (!window.ArFiligrane) return;
+  window.ArFiligrane.menu(TR('Enregistrer'), [{ texte: TR('📥 Enregistrer sur le téléphone'), action: () => enregistrerMediaOffre(offreId) }]);
+}
+window.enregistrerMediaOffre = enregistrerMediaOffre;
+window.menuEnregistrerOffre = menuEnregistrerOffre;
+// Appui long sur la photo/vidéo d'une offre : notre menu (avec la marque) au lieu de celui du téléphone.
+if (window.ArFiligrane) window.ArFiligrane.appuiLong(function (el) {
+  const zone = el.closest && (el.closest('.arfig-zone') || el.closest('.cover-card'));
+  if (zone && zone.getAttribute('data-offre')) menuEnregistrerOffre(zone.getAttribute('data-offre'));
+});
+</script>
+</body>
+</html>
