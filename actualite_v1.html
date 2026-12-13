@@ -1413,7 +1413,7 @@ function afficherFeed() {
     + (photosDeLaPub(p).length ? '<div class="arfig-zone" data-pub="' + p.id + '">' + creerMediaHTML(p) + '</div>' : creerMediaHTML(p))
     + (p.auteurUid ? '<div class="card-actions"><button class="btn-c" onclick="contacterActu(\'' + p.id + '\',\'' + escapeHtml(nomAff).replace(/'/g,"\\'") + '\',\'' + p.auteurUid + '\',' + (p.auteurVerifie?true:false) + ')"><span class="btn-c-barre"></span>' + TR('Contacter') + '<span class="btn-c-barre"></span></button>' + (photosDeLaPub(p).length ? '<button class="arfig-dl" onclick="event.stopPropagation();menuEnregistrerPub(\'' + p.id + '\')" title="' + TR('📥 Enregistrer sur le téléphone') + '"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11"/><polyline points="7 10 12 15 17 10"/><path d="M5 20h14"/></svg></button>' : '') + '</div>' : (photosDeLaPub(p).length ? '<div class="card-actions">' + '<button class="arfig-dl" onclick="event.stopPropagation();menuEnregistrerPub(\'' + p.id + '\')" title="' + TR('📥 Enregistrer sur le téléphone') + '"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11"/><polyline points="7 10 12 15 17 10"/><path d="M5 20h14"/></svg></button></div>' : ''))
     + '<div class="pr-row">'
-    +   '<span class="pr-cnt" id="likecount-' + p.id + '">' + (mesReactionsActu[p.id] || '') + ' ' + (p.likes || 0) + '</span>'
+    +   '<span class="pr-cnt" id="likecount-' + p.id + '" style="cursor:pointer" onclick="event.stopPropagation();window.ArQuiAime&&ArQuiAime.ouvrir(\'publications\',\'' + p.id + '\')">' + (mesReactionsActu[p.id] || '') + ' ' + (p.likes || 0) + '</span>'
     +   '<span class="pr-r" id="commcount-' + p.id + '">' + TR('{n} commentaire', {n: 0}) + ' · ' + TR((p.partages || 0) > 1 ? '{n} partages' : '{n} partage', {n: p.partages || 0}) + '</span>'
     + '</div>'
     + '<div class="p-acts">'
@@ -1773,6 +1773,7 @@ window.publishPost = async function() {
 <script src="notifications.js"></script>
 <script src="archive.js"></script>
 <script src="translations-app.js"></script>
+<script src="qui-a-aime.js"></script>
 <script src="filigrane.js"></script>
 <script>
   // Appui long sur une photo d'une publication : notre menu (avec la marque) au lieu de celui du téléphone.
