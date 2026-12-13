@@ -1627,7 +1627,8 @@
     inc: (c, champs) => { const u = {}; Object.keys(champs).forEach(k => { u[k] = increment(champs[k]); }); return updateDoc(doc(db, ...c), u); },
     add: async (c, d) => (await addDoc(collection(db, ...c), d)).id,
     listen: (c, cb, err) => onSnapshot(collection(db, ...c), snap => cb(snap.docs.map(x => ({ id: x.id, ...x.data() }))), err),
-    ts: () => serverTimestamp()
+    ts: () => serverTimestamp(),
+    jeton: async () => (auth.currentUser ? auth.currentUser.getIdToken() : null)
   };
 
   window.ouvrirMedia = function(index) {
@@ -1743,6 +1744,7 @@
   }
 </script>
 <script src="visionneuse.js"></script>
+<script src="push-envoi.js"></script>
 <script src="vie-privee.js"></script>
 <script type="module" src="photo-profil.js"></script>
 <script src="translations.js"></script>
