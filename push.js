@@ -66,7 +66,7 @@
     b.classList.remove('on');
     setTimeout(function () { if (b.parentNode) b.parentNode.removeChild(b); }, 350);
   }
-  function montrerBox(user) {
+  function montrerBox(user, surActiver) {
     if (document.getElementById('arPushBox')) return;
     if (!document.getElementById('arPushCss')) {
       const st = document.createElement('style'); st.id = 'arPushCss'; st.textContent = CSS; document.head.appendChild(st);
@@ -83,6 +83,7 @@
     b.querySelector('.ap-non').onclick = function () { ls('arPushPlusTard', String(Date.now())); fermerBox(); };
     b.querySelector('.ap-oui').onclick = function () {
       fermerBox();
+      if (typeof surActiver === 'function') { surActiver(); return; }
       try {
         Promise.resolve(Notification.requestPermission()).then(function (r) {
           if (r === 'granted') enregistrer(user);
@@ -159,10 +160,72 @@
     });
   } catch (e) {}
 
+  /* ───────── Application native (Android, Capacitor) ─────────
+     Dans l'application installée depuis le Play Store, les notifications passent
+     par Android lui-même (plus fiables, et avec la sonnerie d'appel). */
+  function natif() {
+    try { return !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform()); } catch (e) { return false; }
+  }
+  function pluginPush() {
+    try {
+      const C = window.Capacitor;
+      if (C.Plugins && C.Plugins.PushNotifications) return C.Plugins.PushNotifications;
+      if (typeof C.registerPlugin === 'function') return C.registerPlugin('PushNotifications');
+    } catch (e) {}
+    return null;
+  }
+  let natifPret = false;
+  async function natifDemarrer(user) {
+    const P = pluginPush();
+    if (!P || !user) return;
+    if (!natifPret) {
+      natifPret = true;
+      try {
+        await P.createChannel({ id: 'appels', name: T('Appels'), description: T('Appels entrants'), importance: 5, visibility: 1, vibration: true });
+        await P.createChannel({ id: 'messages', name: T('Messages'), description: T('Messages et activité'), importance: 4, visibility: 1, vibration: true });
+      } catch (e) {}
+      P.addListener('registration', async function (t) {
+        const u = firebase.auth().currentUser;
+        if (!u || !t || !t.value) return;
+        const cle = 'arPushNatif_' + u.uid;
+        let prec = null; try { prec = JSON.parse(ls(cle) || 'null'); } catch (e) {}
+        if (prec && prec.j === t.value && Date.now() - prec.t < 3 * 24 * 3600 * 1000) return;
+        try {
+          await firebase.firestore().collection('jetonsPush').doc(u.uid).set({
+            tokensNatifs: firebase.firestore.FieldValue.arrayUnion(t.value),
+            maj: firebase.firestore.FieldValue.serverTimestamp()
+          }, { merge: true });
+          ls(cle, JSON.stringify({ j: t.value, t: Date.now() }));
+        } catch (e) { console.warn('Notifications (natif) :', e && e.message); }
+      });
+      P.addListener('pushNotificationActionPerformed', function (a) {
+        const d = (a && a.notification && a.notification.data) || {};
+        if (d.lien) { try { traiter(new URL(d.lien, location.origin).searchParams); } catch (e) {} }
+      });
+    }
+    try {
+      let perm = await P.checkPermissions();
+      if (perm.receive === 'granted') { await P.register(); return; }
+      if (perm.receive === 'denied') return;
+      const plusTard = Number(ls('arPushPlusTard') || 0);
+      if (plusTard && Date.now() - plusTard < RAPPEL_MS) return;
+      setTimeout(function () {
+        const u = firebase.auth().currentUser;
+        if (u && u.uid === user.uid) montrerBox(u, async function () {
+          try {
+            const r = await P.requestPermissions();
+            if (r.receive === 'granted') await P.register();
+            else ls('arPushPlusTard', String(Date.now()));
+          } catch (e) {}
+        });
+      }, 12000);
+    } catch (e) {}
+  }
+
   /* ───────── Démarrage ───────── */
   function demarrer() {
     if (!window.firebase || !firebase.auth) return;
-    firebase.auth().onAuthStateChanged(function (u) { if (u) proposer(u); });
+    firebase.auth().onAuthStateChanged(function (u) { if (!u) return; if (natif()) natifDemarrer(u); else proposer(u); });
   }
   demarrer();
 
@@ -172,6 +235,6 @@
       if (!u || !supporte()) return Promise.resolve(false);
       return Promise.resolve(Notification.requestPermission()).then(function (r) { if (r === 'granted') enregistrer(u); return r === 'granted'; });
     },
-    etat: function () { return supporte() ? Notification.permission : 'non-supporte'; }
+    etat: function () { return natif() ? 'natif' : (supporte() ? Notification.permission : 'non-supporte'); }
   };
 })();
