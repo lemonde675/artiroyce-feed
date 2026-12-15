@@ -92,43 +92,69 @@ async function lireDoc(chemin) {
   for (const k in f) o[k] = valeur(f[k]);
   return o;
 }
-async function ecrireJetons(uid, jetons) {
-  const url = FS + enc('jetonsPush/' + uid) + '?updateMask.fieldPaths=tokens';
+async function ecrireJetons(uid, champ, jetons) {
+  const url = FS + enc('jetonsPush/' + uid) + '?updateMask.fieldPaths=' + champ;
   await fetch(url, {
     method: 'PATCH',
     headers: { Authorization: 'Bearer ' + await jetonAcces(), 'Content-Type': 'application/json' },
-    body: JSON.stringify({ fields: { tokens: { arrayValue: { values: jetons.map(t => ({ stringValue: t })) } } } })
+    body: JSON.stringify({ fields: { [champ]: { arrayValue: { values: jetons.map(t => ({ stringValue: t })) } } } })
   }).catch(() => {});
 }
 
 /* ───────────── Envoi ───────────── */
 async function envoyerA(uid, donnees, appel) {
   const doc = await lireDoc('jetonsPush/' + uid);
-  let jetons = (doc && Array.isArray(doc.tokens) ? doc.tokens : []).filter(t => typeof t === 'string' && t);
-  if (!jetons.length) return 0;
-  const trop = jetons.length > MAX_JETONS;
-  if (trop) jetons = jetons.slice(-MAX_JETONS);
-  const morts = [];
-  let ok = 0;
+  const propre = (l) => (Array.isArray(l) ? l : []).filter(t => typeof t === 'string' && t).slice(-MAX_JETONS);
+  const web = propre(doc && doc.tokens);       // navigateur / ancienne appli (Chrome)
+  const natifs = propre(doc && doc.tokensNatifs); // application Android native
+  if (!web.length && !natifs.length) return 0;
   const acces = await jetonAcces();
-  await Promise.all(jetons.map(async (t) => {
+  const mortsWeb = [], mortsNatifs = [];
+  let ok = 0;
+
+  function message(t, estNatif) {
+    if (!estNatif) {
+      return { token: t, data: donnees, webpush: { headers: { Urgency: 'high', TTL: appel ? '45' : '86400' } } };
+    }
+    // Android natif : Android affiche lui-même la notification, même appli fermée.
+    return {
+      token: t,
+      notification: { title: donnees.titre, body: donnees.corps },
+      data: donnees,
+      android: {
+        priority: 'HIGH',
+        ttl: appel ? '45s' : '86400s',
+        collapse_key: donnees.tag || undefined,
+        notification: {
+          channel_id: appel ? 'appels' : 'messages',
+          tag: donnees.tag || undefined,
+          sound: 'default',
+          default_vibrate_timings: true,
+          notification_priority: appel ? 'PRIORITY_MAX' : 'PRIORITY_HIGH',
+          visibility: 'PUBLIC'
+        }
+      }
+    };
+  }
+  async function un(t, estNatif) {
     const rep = await fetch('https://fcm.googleapis.com/v1/projects/' + PROJET + '/messages:send', {
       method: 'POST',
       headers: { Authorization: 'Bearer ' + acces, 'Content-Type': 'application/json' },
-      body: JSON.stringify({ message: {
-        token: t,
-        data: donnees,
-        webpush: { headers: { Urgency: 'high', TTL: appel ? '45' : '86400' } }
-      } })
+      body: JSON.stringify({ message: message(t, estNatif) })
     }).catch(() => null);
     if (!rep) return;
     if (rep.ok) { ok++; return; }
     let err = {}; try { err = await rep.json(); } catch (e) {}
     const code = JSON.stringify(err);
     if (rep.status === 404 || /UNREGISTERED|registration-token-not-registered/.test(code) ||
-        (rep.status === 400 && /token/i.test(code))) morts.push(t);
-  }));
-  if (morts.length || trop) await ecrireJetons(uid, jetons.filter(t => morts.indexOf(t) < 0));
+        (rep.status === 400 && /token/i.test(code))) (estNatif ? mortsNatifs : mortsWeb).push(t);
+  }
+  await Promise.all(web.map(t => un(t, false)).concat(natifs.map(t => un(t, true))));
+
+  const brutsWeb = (doc && Array.isArray(doc.tokens)) ? doc.tokens.length : 0;
+  const brutsNatifs = (doc && Array.isArray(doc.tokensNatifs)) ? doc.tokensNatifs.length : 0;
+  if (mortsWeb.length || brutsWeb > web.length) await ecrireJetons(uid, 'tokens', web.filter(t => mortsWeb.indexOf(t) < 0));
+  if (mortsNatifs.length || brutsNatifs > natifs.length) await ecrireJetons(uid, 'tokensNatifs', natifs.filter(t => mortsNatifs.indexOf(t) < 0));
   return ok;
 }
 
