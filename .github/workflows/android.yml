@@ -62,10 +62,6 @@ jobs:
           s=re.sub(r'versionCode \d+','versionCode 100',s)
           s=re.sub(r'versionName "[^"]*"','versionName "2.0.0"',s)
           open(p,'w').write(s)
-          p='variables.gradle'; s=open(p).read()
-          s=re.sub(r'compileSdkVersion = \d+','compileSdkVersion = 36',s)
-          s=re.sub(r'targetSdkVersion = \d+','targetSdkVersion = 36',s)
-          open(p,'w').write(s)
           p='app/src/main/AndroidManifest.xml'; s=open(p).read()
           perms=['android.permission.CAMERA','android.permission.RECORD_AUDIO','android.permission.MODIFY_AUDIO_SETTINGS',
                  'android.permission.ACCESS_FINE_LOCATION','android.permission.ACCESS_COARSE_LOCATION',
@@ -77,7 +73,7 @@ jobs:
           s=s.replace('</manifest>', ajout+'</manifest>')
           open(p,'w').write(s)
           PYT
-          echo "android.suppressUnsupportedCompileSdk=36" >> gradle.properties
+          grep -E "compileSdk|targetSdk|minSdk" variables.gradle || true
           cat > app/google-services.json <<'JSON'
           {
             "project_info": {
@@ -260,4 +256,3 @@ jobs:
         with:
           name: ArtiRoyce-test
           path: ArtiRoyce-test.apk
-          
