@@ -2678,7 +2678,13 @@ function renderListeUnifiee(toutes){
   const wrap=document.getElementById('recentesReelles');
   if(!wrap) return;
   groupesCache={};
-  const triees=toutes.filter(function(c){ return !estMasqueePourMoi(c); })
+  // Une discussion à deux où personne n'a encore écrit n'apparaît pas dans la liste :
+  // un nouveau compte voit une liste vierge. Les groupes restent visibles pour leurs membres.
+  const triees=toutes.filter(function(c){
+      if(estMasqueePourMoi(c)) return false;
+      if(c.type!=='groupe' && !c.dernierMessage && !c.dernierEmetteur) return false;
+      return true;
+    })
     .sort(function(a,b){ return msActivite(b)-msActivite(a); });
   const otherUids=[];
   let total=0;
