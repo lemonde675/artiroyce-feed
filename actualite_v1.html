@@ -44,6 +44,18 @@ html, body { height: 100%; width: 100%; font-family: -apple-system, Segoe UI, Ro
 .cm-gal-wrap { padding: 14px 16px; flex: 1; overflow-y: auto; }
 .cm-gal-textarea { width: 100%; border: none; outline: none; background: #f7f7f9; border-radius: 12px; padding: 12px 14px; font-size: 14px; color: #222; font-family: inherit; resize: none; margin-bottom: 12px; }
 .cm-gal-textarea::placeholder { color: #bbb; }
+/* Photo simple : une seule photo, affichée en grand et entière */
+.cm-simple-slot { position: relative; width: 100%; min-height: 220px; border: 2px dashed #ddd; border-radius: 14px; background: #fafafa; display: flex; align-items: center; justify-content: center; flex-direction: column; gap: 8px; cursor: pointer; overflow: hidden; color: #999; font-size: 14px; }
+.cm-simple-slot .ico { font-size: 40px; }
+.cm-simple-slot.pleine { border: none; background: #f2f2f2; min-height: 0; }
+.cm-simple-slot img { display: block; width: 100%; max-height: 460px; object-fit: contain; }
+.cm-simple-chg { position: absolute; right: 10px; top: 10px; background: rgba(0,0,0,.55); color: #fff; border-radius: 999px; padding: 6px 12px; font-size: 13px; font-weight: 700; }
+.cm-simple-champs { display: flex; gap: 10px; margin-top: 12px; }
+.cm-simple-champs input { flex: 1; min-width: 0; border: none; outline: none; background: #f7f7f9; border-radius: 12px; padding: 12px 14px; font-size: 14px; color: #222; font-family: inherit; }
+.p-media-simple { position: relative; background: #f2f2f2; }
+.p-media-simple img { display: block; width: 100%; max-height: 560px; object-fit: contain; }
+.p-media-simple .media-tags { left: 12px; right: 12px; bottom: 12px; }
+.p-media-simple .media-chip { font-size: 13px; padding: 6px 13px; }
 .cm-step-boutique { flex: 1; display: none; flex-direction: column; overflow-y: auto; }
 .cad-layout-picker { display: flex; gap: 8px; overflow-x: auto; padding: 2px 16px 14px; scrollbar-width: none; }
 .cad-layout-opt { flex-shrink: 0; width: 44px; height: 44px; border-radius: 12px; border: 2px solid #e4e6eb; background: #fff; display: flex; align-items: center; justify-content: center; cursor: pointer; font-size: 15px; font-weight: 900; color: #999; }
@@ -232,6 +244,10 @@ html, body { height: 100%; width: 100%; font-family: -apple-system, Segoe UI, Ro
         <div class="cm-choix-ico" style="background:#fff0f0">🏪</div>
         <div><div class="cm-choix-nom" data-tr="Boutique">Boutique</div><div class="cm-choix-sub" data-tr="Photos + nom + prix">Photos + nom + prix</div></div>
       </div>
+      <div class="cm-choix-tile wide" onclick="chooseModel('simple')">
+        <div class="cm-choix-ico" style="background:#fff7e6">📸</div>
+        <div><div class="cm-choix-nom" data-tr="Photo simple">Photo simple</div><div class="cm-choix-sub" data-tr="Une photo en grand, prix au choix">Une photo en grand, prix au choix</div></div>
+      </div>
     </div>
   </div>
 
@@ -261,6 +277,16 @@ html, body { height: 100%; width: 100%; font-family: -apple-system, Segoe UI, Ro
       <span class="cad-tcp-dot cad-tcp-rose" data-c="rose" title="Rose"></span>
     </div>
     <div class="media-grid" id="galGrid"></div>
+  </div>
+
+  <!-- ÉTAPE PHOTO SIMPLE (une photo en grand, nom et prix facultatifs) -->
+  <div class="cm-gal-wrap" id="cmStepSimple" style="display:none">
+    <textarea class="cm-gal-textarea" id="cmSimpleText" rows="2" data-tr-ph="Une légende (facultatif)…" placeholder="Une légende (facultatif)…"></textarea>
+    <div class="cm-simple-slot" id="cmSimpleSlot" onclick="simpleChoisirPhoto()"></div>
+    <div class="cm-simple-champs">
+      <input id="cmSimpleNom" maxlength="60" data-tr-ph="Nom (facultatif)…" placeholder="Nom (facultatif)…">
+      <input id="cmSimplePrix" maxlength="30" data-tr-ph="Prix (facultatif)…" placeholder="Prix (facultatif)…">
+    </div>
   </div>
 
   <!-- ÉTAPE BOUTIQUE (cadres + étiquettes nom/prix) -->
@@ -1233,6 +1259,17 @@ function creerMediaHTML(p) {
     return '<div style="background:#f2f2f2"><img src="' + src + '" loading="lazy" style="display:block;width:100%;max-height:520px;object-fit:contain"></div>';
   }
 
+  // Photo simple : une seule photo affichée en grand et entière, nom/prix facultatifs.
+  if (p.photoSimple && Array.isArray(p.images) && p.images.length) {
+    const im = typeof p.images[0] === 'string' ? { photo: p.images[0] } : (p.images[0] || {});
+    const tags = (im.nom || im.prix)
+      ? '<div class="media-tags tags-' + (p.tagColor || 'vert') + '">'
+        + (im.nom ? '<span class="media-chip">' + escapeHtml(im.nom) + '</span>' : '<span></span>')
+        + (im.prix ? '<span class="media-chip">' + escapeHtml(String(im.prix)) + '</span>' : '')
+        + '</div>' : '';
+    return '<div class="p-media-simple"><img src="' + (im.photo || '') + '" loading="lazy">' + tags + '</div>';
+  }
+
   if (p.type === 'boutique' && Array.isArray(p.cadres) && p.cadres.length) {
     const layout = MEDIA_LAYOUTS[p.cadres.length] || MEDIA_LAYOUTS[4];
     let html = '<div class="p-media-grid" style="grid-template-columns:' + layout.template
@@ -1497,6 +1534,7 @@ function cmAfficherChoix() {
   document.getElementById('cmText').style.display = 'none';
   document.getElementById('cmStepGalerie').style.display = 'none';
   document.getElementById('cmStepBoutique').style.display = 'none';
+  document.getElementById('cmStepSimple').style.display = 'none';
   document.getElementById('cmTitleLbl').textContent = TR('Créer une publication');
   document.getElementById('cmBackOrCancel').textContent = TR('Annuler');
   document.getElementById('btnPublish').style.display = 'none';
@@ -1528,6 +1566,7 @@ window.chooseModel = function(type) {
   document.getElementById('cmText').style.display = 'none';
   document.getElementById('cmStepGalerie').style.display = 'none';
   document.getElementById('cmStepBoutique').style.display = 'none';
+  document.getElementById('cmStepSimple').style.display = 'none';
 
   if (type === 'texte') {
     document.getElementById('cmText').style.display = 'block';
@@ -1550,7 +1589,31 @@ window.chooseModel = function(type) {
     renderCadGrid();
     document.getElementById('cmStepBoutique').style.display = 'flex';
     document.getElementById('cmTitleLbl').textContent = TR('Boutique');
+  } else if (type === 'simple') {
+    simplePhoto = '';
+    document.getElementById('cmSimpleText').value = '';
+    document.getElementById('cmSimpleNom').value = '';
+    document.getElementById('cmSimplePrix').value = '';
+    renderSimpleSlot();
+    document.getElementById('cmStepSimple').style.display = 'block';
+    document.getElementById('cmTitleLbl').textContent = TR('Photo simple');
   }
+};
+
+/* ── Photo simple (une seule photo en grand, nom et prix facultatifs) ── */
+let simplePhoto = '';
+function renderSimpleSlot() {
+  const slot = document.getElementById('cmSimpleSlot');
+  if (simplePhoto) {
+    slot.className = 'cm-simple-slot pleine';
+    slot.innerHTML = '<img src="' + simplePhoto + '" alt=""><span class="cm-simple-chg">' + TR('Changer') + '</span>';
+  } else {
+    slot.className = 'cm-simple-slot';
+    slot.innerHTML = '<span class="ico">📷</span><span>' + TR('Touchez pour choisir une photo') + '</span>';
+  }
+}
+window.simpleChoisirPhoto = function () {
+  ouvrirSelecteurPhoto(base64 => { simplePhoto = base64; renderSimpleSlot(); }, 1280, 0.8);
 };
 
 // Redimensionne et compresse une photo avant de la garder (sinon plusieurs photos en
@@ -1573,7 +1636,7 @@ function redimensionnerImage(dataUrl, maxDim, qualite) {
   });
 }
 
-function ouvrirSelecteurPhoto(callback) {
+function ouvrirSelecteurPhoto(callback, maxDim, qualite) {
   const input = document.createElement('input');
   input.type = 'file';
   input.accept = 'image/*';
@@ -1585,7 +1648,7 @@ function ouvrirSelecteurPhoto(callback) {
     if (fichier) {
       const lecteur = new FileReader();
       lecteur.onload = async (e) => {
-        const compressee = await redimensionnerImage(e.target.result, 1000, 0.72);
+        const compressee = await redimensionnerImage(e.target.result, maxDim || 1000, qualite || 0.72);
         callback(compressee);
       };
       lecteur.onerror = () => toast('Photo illisible, réessayez');
@@ -1730,6 +1793,15 @@ window.publishPost = async function() {
       texte: document.getElementById('cmGalText').value.trim(),
       tagColor: galTagColor,
       images: galImages.slice(0, 8).map(it => ({ photo: it.photo, nom: it.nom || '', prix: it.prix || '' }))
+    };
+  } else if (cmEtapeActuelle === 'simple') {
+    if (!simplePhoto) { toast('Ajoutez au moins une photo'); return; }
+    donnees = {
+      type: 'galerie',
+      photoSimple: true,
+      texte: document.getElementById('cmSimpleText').value.trim(),
+      tagColor: 'vert',
+      images: [{ photo: simplePhoto, nom: document.getElementById('cmSimpleNom').value.trim(), prix: document.getElementById('cmSimplePrix').value.trim() }]
     };
   } else if (cmEtapeActuelle === 'boutique') {
     const cadresRemplis = cadSlots.filter(s => s.photo);
