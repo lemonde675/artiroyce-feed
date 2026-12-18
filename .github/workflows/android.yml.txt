@@ -1,0 +1,309 @@
+# ArtiRoyce : fabrication de l'application Android native (Capacitor).
+# Pour lancer : onglet « Actions » → « Application Android » → « Run workflow ».
+# Le résultat (ArtiRoyce-test.apk) se télécharge en bas de la page du lancement,
+# dans « Artifacts ». Aucune clé secrète n'est utilisée ici (version de test).
+name: Application Android
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/android.yml'
+
+jobs:
+  construire:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    env:
+      CLE_PRESENTE: ${{ secrets.ANDROID_KEYSTORE_B64 != '' }}
+    steps:
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - name: Créer le projet Capacitor
+        run: |
+          mkdir projet && cd projet
+          npm init -y > /dev/null
+          npm i --no-audit --no-fund @capacitor/cli@latest @capacitor/core@latest @capacitor/android@latest @capacitor/push-notifications@latest
+          mkdir www
+          echo '<!doctype html><meta charset="utf-8"><title>ArtiRoyce</title>' > www/index.html
+          cat > capacitor.config.json <<'JSON'
+          {
+            "appId": "com.artiroyce.app",
+            "appName": "ArtiRoyce",
+            "webDir": "www",
+            "server": {
+              "url": "https://artiroyce.com/accueil.html",
+              "cleartext": false,
+              "allowNavigation": ["artiroyce.com", "www.artiroyce.com", "*.firebaseapp.com"]
+            },
+            "android": {
+              "appendUserAgent": "ArtiRoyceApp",
+              "backgroundColor": "#ffffff"
+            },
+            "plugins": {
+              "PushNotifications": { "presentationOptions": ["badge", "sound", "alert"] }
+            }
+          }
+          JSON
+          npx cap add android
+
+      - name: Réglages Android (permissions, version, Firebase)
+        run: |
+          cd projet/android
+          # Version de l'application : toujours plus grande que celle du Play Store
+          python3 - <<'PYT'
+          import re
+          p='app/build.gradle'; s=open(p).read()
+          import os
+          s=re.sub(r'versionCode \d+','versionCode %d' % (100+int(os.environ.get('GITHUB_RUN_NUMBER','0'))),s)
+          s=re.sub(r'versionName "[^"]*"','versionName "2.0.0"',s)
+          open(p,'w').write(s)
+          p='app/src/main/AndroidManifest.xml'; s=open(p).read()
+          perms=['android.permission.CAMERA','android.permission.RECORD_AUDIO','android.permission.MODIFY_AUDIO_SETTINGS',
+                 'android.permission.ACCESS_FINE_LOCATION','android.permission.ACCESS_COARSE_LOCATION',
+                 'android.permission.POST_NOTIFICATIONS','android.permission.VIBRATE','android.permission.WAKE_LOCK']
+          ajout=''.join('    <uses-permission android:name="%s" />\n' % x for x in perms if x not in s)
+          ajout+='    <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" android:maxSdkVersion="28" />\n'
+          ajout+='    <uses-feature android:name="android.hardware.camera" android:required="false" />\n'
+          ajout+='    <uses-feature android:name="android.hardware.microphone" android:required="false" />\n'
+          s=s.replace('</manifest>', ajout+'</manifest>')
+          open(p,'w').write(s)
+          PYT
+          grep -E "compileSdk|targetSdk|minSdk" variables.gradle || true
+          cat > app/google-services.json <<'JSON'
+          {
+            "project_info": {
+              "project_number": "588140774605",
+              "project_id": "artiroyce-f42e4",
+              "storage_bucket": "artiroyce-f42e4.firebasestorage.app"
+            },
+            "client": [
+              {
+                "client_info": {
+                  "mobilesdk_app_id": "1:588140774605:android:d1b5994d47b862d3d59584",
+                  "android_client_info": {
+                    "package_name": "com.artiroyce.app"
+                  }
+                },
+                "oauth_client": [],
+                "api_key": [
+                  {
+                    "current_key": "AIzaSyBnT3HptfWtjl7PtLyJz5dlowPMzTk53io"
+                  }
+                ],
+                "services": {
+                  "appinvite_service": {
+                    "other_platform_oauth_client": []
+                  }
+                }
+              }
+            ],
+            "configuration_version": "1"
+          }
+          JSON
+          cat > app/src/main/java/com/artiroyce/app/MainActivity.java <<'JAVA'
+          package com.artiroyce.app;
+
+          import android.app.DownloadManager;
+          import android.content.ContentValues;
+          import android.content.Context;
+          import android.graphics.Bitmap;
+          import android.net.Uri;
+          import android.os.Build;
+          import android.os.Bundle;
+          import android.os.Environment;
+          import android.provider.MediaStore;
+          import android.util.Base64;
+          import android.webkit.CookieManager;
+          import android.webkit.JavascriptInterface;
+          import android.webkit.URLUtil;
+          import android.webkit.WebView;
+          import android.widget.Toast;
+          import androidx.activity.OnBackPressedCallback;
+          import com.getcapacitor.BridgeActivity;
+          import com.getcapacitor.BridgeWebChromeClient;
+          import java.io.File;
+          import java.io.FileOutputStream;
+          import java.io.OutputStream;
+
+          /* ArtiRoyce : application native.
+             En plus de ce que fait Capacitor (caméra, micro, position, choix de fichiers),
+             cette page gère les téléchargements : photos, vidéos et documents sont rangés
+             dans la Galerie ou dans « Téléchargements » du téléphone. */
+          public class MainActivity extends BridgeActivity {
+
+              @Override
+              public void onCreate(Bundle savedInstanceState) {
+                  super.onCreate(savedInstanceState);
+                  final WebView vue = getBridge().getWebView();
+                  vue.addJavascriptInterface(new Telechargeur(), "ArtiRoyceNatif");
+
+                  // Plus de grosse icône ▶ grise d'Android : image d'attente transparente.
+                  try {
+                      vue.setWebChromeClient(new BridgeWebChromeClient(getBridge()) {
+                          @Override
+                          public Bitmap getDefaultVideoPoster() {
+                              return Bitmap.createBitmap(1, 1, Bitmap.Config.ARGB_8888);
+                          }
+                      });
+                  } catch (Exception e) { /* on garde le comportement normal */ }
+
+                  // Touche retour du téléphone : revenir en arrière dans ArtiRoyce
+                  // (discussion → liste, onglet → onglet précédent…) au lieu de quitter.
+                  // Tout au début, l'appli passe simplement en arrière-plan.
+                  getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
+                      @Override
+                      public void handleOnBackPressed() {
+                          WebView w = getBridge().getWebView();
+                          if (w != null && w.canGoBack()) w.goBack();
+                          else moveTaskToBack(true);
+                      }
+                  });
+                  vue.setDownloadListener((url, agent, disposition, mime, taille) -> {
+                      if (url.startsWith("blob:")) {
+                          String js = "(function(){fetch(" + jsTexte(url) + ").then(function(r){return r.blob();}).then(function(b){"
+                              + "var f=new FileReader();f.onload=function(){var s=String(f.result);"
+                              + "ArtiRoyceNatif.enregistrer(s.substring(s.indexOf(',')+1),b.type||" + jsTexte(mime == null ? "" : mime) + ",'');};"
+                              + "f.readAsDataURL(b);});})();";
+                          vue.post(() -> vue.evaluateJavascript(js, null));
+                          return;
+                      }
+                      if (!url.startsWith("http")) return;
+                      try {
+                          String nom = URLUtil.guessFileName(url, disposition, mime);
+                          DownloadManager.Request req = new DownloadManager.Request(Uri.parse(url));
+                          if (mime != null) req.setMimeType(mime);
+                          String cookies = CookieManager.getInstance().getCookie(url);
+                          if (cookies != null) req.addRequestHeader("Cookie", cookies);
+                          req.addRequestHeader("User-Agent", agent);
+                          req.setTitle(nom);
+                          req.setNotificationVisibility(DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED);
+                          req.setDestinationInExternalPublicDir(Environment.DIRECTORY_DOWNLOADS, nom);
+                          ((DownloadManager) getSystemService(Context.DOWNLOAD_SERVICE)).enqueue(req);
+                          Toast.makeText(this, "Téléchargement en cours…", Toast.LENGTH_SHORT).show();
+                      } catch (Exception e) {
+                          Toast.makeText(this, "Téléchargement impossible", Toast.LENGTH_SHORT).show();
+                      }
+                  });
+              }
+
+              private static String jsTexte(String s) {
+                  return "'" + s.replace("\\", "\\\\").replace("'", "\\'") + "'";
+              }
+
+              private static String extension(String mime) {
+                  if (mime == null) return "bin";
+                  if (mime.contains("png")) return "png";
+                  if (mime.contains("jpeg") || mime.contains("jpg")) return "jpg";
+                  if (mime.contains("webp")) return "webp";
+                  if (mime.contains("gif")) return "gif";
+                  if (mime.contains("mp4")) return "mp4";
+                  if (mime.contains("webm")) return "webm";
+                  if (mime.contains("pdf")) return "pdf";
+                  if (mime.contains("mpeg") || mime.contains("mp3")) return "mp3";
+                  if (mime.contains("ogg")) return "ogg";
+                  return "bin";
+              }
+
+              /** Appelé depuis la page (y compris les cadres intérieurs) : window.ArtiRoyceNatif.enregistrer(base64, type, nom) */
+              public class Telechargeur {
+                  @JavascriptInterface
+                  public void enregistrer(String base64, String mime, String nom) {
+                      try {
+                          byte[] octets = Base64.decode(base64, Base64.DEFAULT);
+                          if (mime == null || mime.isEmpty()) mime = "application/octet-stream";
+                          if (nom == null || nom.isEmpty()) nom = "ArtiRoyce-" + System.currentTimeMillis() + "." + extension(mime);
+                          if (Build.VERSION.SDK_INT >= 29) {
+                              ContentValues v = new ContentValues();
+                              v.put(MediaStore.MediaColumns.DISPLAY_NAME, nom);
+                              v.put(MediaStore.MediaColumns.MIME_TYPE, mime);
+                              Uri collection;
+                              if (mime.startsWith("image/")) {
+                                  collection = MediaStore.Images.Media.EXTERNAL_CONTENT_URI;
+                                  v.put(MediaStore.MediaColumns.RELATIVE_PATH, Environment.DIRECTORY_PICTURES + "/ArtiRoyce");
+                              } else if (mime.startsWith("video/")) {
+                                  collection = MediaStore.Video.Media.EXTERNAL_CONTENT_URI;
+                                  v.put(MediaStore.MediaColumns.RELATIVE_PATH, Environment.DIRECTORY_MOVIES + "/ArtiRoyce");
+                              } else {
+                                  collection = MediaStore.Downloads.EXTERNAL_CONTENT_URI;
+                                  v.put(MediaStore.MediaColumns.RELATIVE_PATH, Environment.DIRECTORY_DOWNLOADS);
+                              }
+                              Uri u = getContentResolver().insert(collection, v);
+                              OutputStream os = getContentResolver().openOutputStream(u);
+                              os.write(octets);
+                              os.close();
+                          } else {
+                              File dossier = getExternalFilesDir(Environment.DIRECTORY_DOWNLOADS);
+                              FileOutputStream os = new FileOutputStream(new File(dossier, nom));
+                              os.write(octets);
+                              os.close();
+                          }
+                          final String msg = mime.startsWith("image/") || mime.startsWith("video/")
+                              ? "Enregistré dans la Galerie" : "Enregistré dans Téléchargements";
+                          runOnUiThread(() -> Toast.makeText(MainActivity.this, msg, Toast.LENGTH_SHORT).show());
+                      } catch (Exception e) {
+                          runOnUiThread(() -> Toast.makeText(MainActivity.this, "Enregistrement impossible", Toast.LENGTH_SHORT).show());
+                      }
+                  }
+              }
+          }
+          JAVA
+
+      - name: Icône ArtiRoyce
+        run: |
+          cd projet/android/app/src/main/res
+          curl -fsSL https://artiroyce.com/icone-512.png -o /tmp/icone.png
+          pip3 install --quiet pillow
+          python3 - <<'PYT'
+          from PIL import Image
+          src=Image.open('/tmp/icone.png').convert('RGBA')
+          for d,t in {'mdpi':48,'hdpi':72,'xhdpi':96,'xxhdpi':144,'xxxhdpi':192}.items():
+              im=src.resize((t,t),Image.LANCZOS)
+              for n in ('ic_launcher.png','ic_launcher_round.png'):
+                  im.save('mipmap-%s/%s' % (d,n))
+          PYT
+          rm -rf mipmap-anydpi-v26
+
+      - name: Fabriquer l'application de test
+        run: |
+          cd projet
+          npx cap sync android
+          cd android
+          chmod +x gradlew
+          ./gradlew assembleDebug --no-daemon
+          cp app/build/outputs/apk/debug/app-debug.apk "$GITHUB_WORKSPACE/ArtiRoyce-test.apk"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ArtiRoyce-test
+          path: ArtiRoyce-test.apk
+
+      # Version Play Store, signée avec la clé d'envoi (coffre secret GitHub).
+      - name: Fabriquer la version Play Store (signée)
+        if: env.CLE_PRESENTE == 'true'
+        env:
+          CLE_B64: ${{ secrets.ANDROID_KEYSTORE_B64 }}
+          CLE_MDP: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+        run: |
+          cd projet/android
+          printf '%s' "$CLE_B64" | tr -d ' \r\n' | base64 -d > "$RUNNER_TEMP/artiroyce-upload.keystore"
+          ./gradlew bundleRelease --no-daemon \
+            -Pandroid.injected.signing.store.file="$RUNNER_TEMP/artiroyce-upload.keystore" \
+            -Pandroid.injected.signing.store.password="$CLE_MDP" \
+            -Pandroid.injected.signing.key.alias=artiroyce \
+            -Pandroid.injected.signing.key.password="$CLE_MDP"
+          cp app/build/outputs/bundle/release/app-release.aab "$GITHUB_WORKSPACE/ArtiRoyce-playstore.aab"
+          rm -f "$RUNNER_TEMP/artiroyce-upload.keystore"
+
+      - uses: actions/upload-artifact@v4
+        if: env.CLE_PRESENTE == 'true'
+        with:
+          name: ArtiRoyce-playstore
+          path: ArtiRoyce-playstore.aab
