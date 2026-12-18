@@ -114,6 +114,7 @@ jobs:
           import android.app.DownloadManager;
           import android.content.ContentValues;
           import android.content.Context;
+          import android.graphics.Bitmap;
           import android.net.Uri;
           import android.os.Build;
           import android.os.Bundle;
@@ -125,7 +126,9 @@ jobs:
           import android.webkit.URLUtil;
           import android.webkit.WebView;
           import android.widget.Toast;
+          import androidx.activity.OnBackPressedCallback;
           import com.getcapacitor.BridgeActivity;
+          import com.getcapacitor.BridgeWebChromeClient;
           import java.io.File;
           import java.io.FileOutputStream;
           import java.io.OutputStream;
@@ -141,6 +144,28 @@ jobs:
                   super.onCreate(savedInstanceState);
                   final WebView vue = getBridge().getWebView();
                   vue.addJavascriptInterface(new Telechargeur(), "ArtiRoyceNatif");
+
+                  // Plus de grosse icône ▶ grise d'Android : image d'attente transparente.
+                  try {
+                      vue.setWebChromeClient(new BridgeWebChromeClient(getBridge()) {
+                          @Override
+                          public Bitmap getDefaultVideoPoster() {
+                              return Bitmap.createBitmap(1, 1, Bitmap.Config.ARGB_8888);
+                          }
+                      });
+                  } catch (Exception e) { /* on garde le comportement normal */ }
+
+                  // Touche retour du téléphone : revenir en arrière dans ArtiRoyce
+                  // (discussion → liste, onglet → onglet précédent…) au lieu de quitter.
+                  // Tout au début, l'appli passe simplement en arrière-plan.
+                  getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
+                      @Override
+                      public void handleOnBackPressed() {
+                          WebView w = getBridge().getWebView();
+                          if (w != null && w.canGoBack()) w.goBack();
+                          else moveTaskToBack(true);
+                      }
+                  });
                   vue.setDownloadListener((url, agent, disposition, mime, taille) -> {
                       if (url.startsWith("blob:")) {
                           String js = "(function(){fetch(" + jsTexte(url) + ").then(function(r){return r.blob();}).then(function(b){"
