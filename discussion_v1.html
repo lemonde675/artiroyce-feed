@@ -700,16 +700,7 @@ html,body{height:100%;width:100%;font-family:'Segoe UI',Arial,sans-serif;backgro
   </div>
   <div class="msgs-area" id="msgsArea">
     <div class="day-sep"><span>Aujourd'hui</span></div>
-    <div id="demoMsgsSeed">
-      <div class="mrow in" data-mid="s1" data-dir="in" data-txt="Bonjour ! Je voudrais réserver pour un shooting 📸"><div class="m-av" id="mAv1">?</div><div class="bbl">Bonjour ! Je voudrais réserver pour un shooting 📸<div class="bbl-ft"><span class="bbl-t">14:20</span></div></div></div>
-      <div class="mrow out" data-mid="s2" data-dir="out" data-txt="Bonjour 😊 Avec plaisir ! Quel jour ?"><div class="bbl">Bonjour 😊 Avec plaisir ! Quel jour ?<div class="bbl-ft"><span class="bbl-t">14:22</span><span class="tick rd">✓✓</span></div></div></div>
-      <div class="mrow in" data-mid="s3" data-dir="in" data-txt="📲 Appel vocal, Sans réponse"><div class="m-av" id="mAv2">?</div><div class="call-bbl missed"><div class="call-ico-w">📲</div><div class="call-det"><div class="call-type">Appel vocal</div><div class="call-sub2">Sans réponse</div><div class="call-ft"><span class="call-t" style="color:#bbb">14:30</span></div></div></div></div>
-      <div class="mrow out" data-mid="s4" data-dir="out" data-txt="📞 Appel vocal, 11 s"><div class="call-bbl"><div class="call-ico-w">📞</div><div class="call-det"><div class="call-type">Appel vocal</div><div class="call-sub2">11 s</div><div class="call-ft"><span class="call-t">14:31</span><span class="tick rd">✓✓</span></div></div></div></div>
-      <div class="mrow in" data-mid="s5" data-dir="in" data-txt="Samedi prochain si possible 🙏"><div class="m-av" id="mAv3">?</div><div class="bbl">Samedi prochain si possible 🙏<div class="bbl-ft"><span class="bbl-t">14:35</span></div></div></div>
-      <div class="mrow out" data-mid="s6" data-dir="out" data-txt="📹 Appel vidéo, 8 min"><div class="call-bbl"><div class="call-ico-w">📹</div><div class="call-det"><div class="call-type">Appel vidéo</div><div class="call-sub2">8 min</div><div class="call-ft"><span class="call-t">14:40</span><span class="tick rd">✓✓</span></div></div></div></div>
-      <div class="mrow out" data-mid="s7" data-dir="out" data-txt="Parfait ! Je vous envoie le devis 👍"><div class="bbl">Parfait ! Je vous envoie le devis 👍<div class="bbl-ft"><span class="bbl-t">14:42</span><span class="tick rd">✓✓</span></div></div></div>
-      <div class="mrow in" data-mid="s8" data-dir="in" data-txt="Merci beaucoup ! 🙏🙏"><div class="m-av" id="mAv4">?</div><div class="bbl">Merci beaucoup ! 🙏🙏<div class="bbl-ft"><span class="bbl-t">14:43</span></div></div></div>
-    </div>
+    <div id="demoMsgsSeed" style="display:none"></div>
     <div id="emptyMsgsState" style="display:none;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:40px 30px;text-align:center;color:#aaa">
       <div style="font-size:34px">👋</div>
       <div style="font-size:13px;font-weight:700;color:#888">Aucun message pour l'instant</div>
@@ -1560,7 +1551,7 @@ window.openChat=function(name,sub,ini,bg,online,lastSeen,isDemo,otherUid,verifie
   } else if(isDemo){
     if(currentOtherUid) ajouterEtape('openChat(mode démo), réinitialisation de la conversation (était : '+currentOtherUid+'), nouveau nom="'+name+'"');
     currentOtherUid=null;currentConvId=null;
-    seed.style.display='';empty.style.display='none';
+    seed.style.display='none';empty.style.display='flex'; // plus aucun faux message : discussion vierge
     ['mAv1','mAv2','mAv3','mAv4'].forEach(id=>{const el=document.getElementById(id);if(el){el.textContent=ini;el.style.background=bg}});
   } else {
     if(currentOtherUid) ajouterEtape('openChat(aucun mode), réinitialisation de la conversation (était : '+currentOtherUid+'), nouveau nom="'+name+'"');
