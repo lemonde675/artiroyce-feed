@@ -14,6 +14,8 @@ jobs:
   construire:
     runs-on: ubuntu-latest
     timeout-minutes: 40
+    env:
+      CLE_PRESENTE: ${{ secrets.ANDROID_KEYSTORE_B64 != '' }}
     steps:
       - uses: actions/setup-node@v5
         with:
@@ -59,7 +61,8 @@ jobs:
           python3 - <<'PYT'
           import re
           p='app/build.gradle'; s=open(p).read()
-          s=re.sub(r'versionCode \d+','versionCode 100',s)
+          import os
+          s=re.sub(r'versionCode \d+','versionCode %d' % (100+int(os.environ.get('GITHUB_RUN_NUMBER','0'))),s)
           s=re.sub(r'versionName "[^"]*"','versionName "2.0.0"',s)
           open(p,'w').write(s)
           p='app/src/main/AndroidManifest.xml'; s=open(p).read()
@@ -256,3 +259,26 @@ jobs:
         with:
           name: ArtiRoyce-test
           path: ArtiRoyce-test.apk
+
+      # Version Play Store, signée avec la clé d'envoi (coffre secret GitHub).
+      - name: Fabriquer la version Play Store (signée)
+        if: env.CLE_PRESENTE == 'true'
+        env:
+          CLE_B64: ${{ secrets.ANDROID_KEYSTORE_B64 }}
+          CLE_MDP: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+        run: |
+          cd projet/android
+          printf '%s' "$CLE_B64" | tr -d ' \r\n' | base64 -d > "$RUNNER_TEMP/artiroyce-upload.keystore"
+          ./gradlew bundleRelease --no-daemon \
+            -Pandroid.injected.signing.store.file="$RUNNER_TEMP/artiroyce-upload.keystore" \
+            -Pandroid.injected.signing.store.password="$CLE_MDP" \
+            -Pandroid.injected.signing.key.alias=artiroyce \
+            -Pandroid.injected.signing.key.password="$CLE_MDP"
+          cp app/build/outputs/bundle/release/app-release.aab "$GITHUB_WORKSPACE/ArtiRoyce-playstore.aab"
+          rm -f "$RUNNER_TEMP/artiroyce-upload.keystore"
+
+      - uses: actions/upload-artifact@v4
+        if: env.CLE_PRESENTE == 'true'
+        with:
+          name: ArtiRoyce-playstore
+          path: ArtiRoyce-playstore.aab
