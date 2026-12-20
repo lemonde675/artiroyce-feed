@@ -2425,8 +2425,8 @@ function toggleSiteWidth(){
   let authChecked = false;
   auth.onAuthStateChanged(async (user) => {
     if (!user) {
-      if (authChecked) { window.location.replace('connexion.html'); }
-      else { setTimeout(() => { if (!auth.currentUser) window.location.replace('connexion.html'); }, 7000); }
+      if (authChecked) { window.location.replace('index.html'); }
+      else { setTimeout(() => { if (!auth.currentUser) window.location.replace('index.html'); }, 7000); }
       authChecked = true;
       return;
     }
@@ -2435,7 +2435,7 @@ function toggleSiteWidth(){
     if (window.ArSession && ArSession.expiree()) {
       try { await auth.signOut(); } catch (e) {}
       ArSession.oublier();
-      window.location.replace('connexion.html');
+      window.location.replace('index.html');
       return;
     }
     if (window.ArSession) {
@@ -2448,7 +2448,7 @@ function toggleSiteWidth(){
         if (ArSession.expiree()) {
           try { await auth.signOut(); } catch (e) {}
           ArSession.oublier();
-          window.location.replace('connexion.html');
+          window.location.replace('index.html');
           return;
         }
         ArSession.noterActivite();
