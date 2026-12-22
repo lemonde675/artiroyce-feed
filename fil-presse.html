@@ -2,6 +2,8 @@
 <html lang="fr" translate="no">
 <head>
 <script src="video-sans-icone.js"></script>
+<script src="reessayer.js"></script>
+<script src="presence.js"></script>
 <meta charset="UTF-8"/>
 <meta name="google" content="notranslate">
 <script>
@@ -216,7 +218,7 @@ html,body{height:100%;overflow:hidden;background:var(--bg);overscroll-behavior-x
     <div id="mineList"></div>
 
     <div class="sec-title" data-tr="Fil Presse">Fil Presse</div>
-    <div id="feedList"><div class="ar-charge"><div class="ar-spin"></div><span data-tr="Chargement…">Chargement…</span></div></div>
+    <div id="feedList"><div class="ar-charge" data-ar-chargement><div class="ar-spin"></div><span data-tr="Chargement…">Chargement…</span></div></div>
     <div id="sentinelleFP" style="height:1px"></div>
   </div>
 </div>
@@ -511,7 +513,11 @@ function matchesSearch(p){
 
 function renderFilteredFeed(){
   const combinedFilteredBrut = allMineActive.concat(allOthers).filter(function(x){ return matchesSearch(x[1]); });
-  const combinedFiltered = trierFeedParPrioriteFP(combinedFilteredBrut);
+  // Classement à l'intérieur de chaque paquet : rien ne saute au-dessus de ce qu'on a déjà vu.
+  const parPaquet = {};
+  combinedFilteredBrut.forEach(function(x){ const k = x[2] || 0; (parPaquet[k] = parPaquet[k] || []).push(x); });
+  let combinedFiltered = [];
+  Object.keys(parPaquet).map(Number).sort(function(a,b){ return a-b; }).forEach(function(k){ combinedFiltered = combinedFiltered.concat(trierFeedParPrioriteFP(parPaquet[k])); });
   const visibles = combinedFiltered.slice(0, nombreAffichesAutres);
 
   // "Mes publications" n'a plus de section séparée : elles sont désormais
@@ -536,6 +542,8 @@ function renderFilteredFeed(){
         }
       }
     });
+  } else if(_fpPlus){
+    feedHTML = '<div class="ar-charge" data-ar-chargement><div class="ar-spin"></div><span>'+TR('Chargement…')+'</span></div>';
   } else {
     feedHTML = '<div class="empty-msg">'+(searchTerm ? TR('Aucun résultat pour « {t} ».', {t: esc(searchTerm)}) : TR('Aucune publication pour le moment.'))+'</div>';
   }
@@ -544,6 +552,8 @@ function renderFilteredFeed(){
   markFollowedButtons();
   markAuthorsOnline();
   visibles.forEach(function(x){ refreshReactionCount(x[0]); });
+  // Relance la surveillance du bas de page (si on y est déjà, la suite se charge).
+  try{ const sen = document.getElementById('sentinelleFP'); if(sen && typeof observateurFP !== 'undefined'){ observateurFP.unobserve(sen); observateurFP.observe(sen); } }catch(e){}
 }
 
 // Chargement progressif au défilement, comme Actualités/Offres/Élite —
@@ -555,6 +565,9 @@ const observateurFP = new IntersectionObserver(function(entrees){
       if(nombreAffichesAutres < combinedFiltered.length){
         nombreAffichesAutres += TAILLE_LOT_FP;
         renderFilteredFeed();
+        if(_fpPlus && nombreAffichesAutres + TAILLE_LOT_FP > combinedFiltered.length) chargerPageFP().catch(function(){});
+      } else if(_fpPlus){
+        chargerPageFP().catch(function(){});
       }
     }
   });
@@ -633,53 +646,79 @@ function buildCoverCarouselBlock(){
     + '</div>';
 }
 
-async function loadFeed(){
+/* Chargement PAR PAQUETS (économie de données) : avant, tout le Fil Presse était
+   téléchargé d'un coup, photos comprises. Maintenant PAQUET_FP publications à la fois ;
+   la suite arrive quand on approche du bas. Ma corbeille est lue à part. */
+const PAQUET_FP = 8;
+let _fpDernier = null, _fpPlus = true, _fpEnCours = false, _fpGeneration = 0, _fpPage = 0;
+
+async function chargerPageFP(){
+  if(_fpEnCours || !_fpPlus) return;
+  _fpEnCours = true;
+  const generation = _fpGeneration;
   try{
-    const col = collection(db, 'fil_presse');
-    const snap = await getDocs(query(col, orderBy('createdAt','desc')));
-
-    const mineActive = [];
-    const others = [];
-    const mineTrashed = [];
-    const now = Date.now();
-
+    let q = db.collection('fil_presse').orderBy('createdAt','desc');
+    if(_fpDernier) q = q.startAfter(_fpDernier);
+    const snap = await q.limit(PAQUET_FP).get();
+    if(generation !== _fpGeneration) return;   // un rechargement complet a eu lieu entre-temps
+    const page = _fpPage++;
+    const deja = new Set(allMineActive.concat(allOthers).map(function(x){ return x[0]; }));
     snap.forEach(function(d){
       const p = d.data();
+      if(p.deletedAt || deja.has(d.id)) return; // corbeille : jamais dans le fil ; pas de doublon
       const isMine = currentUid && p.uid === currentUid;
-      const isDeleted = !!p.deletedAt;
-
-      if(isDeleted){
-        if(isMine){
-          const delTime = p.deletedAt.toDate ? p.deletedAt.toDate().getTime() : new Date(p.deletedAt).getTime();
-          if(now - delTime > FIFTEEN_DAYS_MS){
-            (function(r){ (window.ArArchive ? ArArchive.supprimer(r, { type: 'fil_presse', raison: 'corbeille_15_jours' }) : r.delete()).catch(function(){}); })(doc(db,'fil_presse', d.id));
-          } else {
-            mineTrashed.push([d.id, p]);
-          }
-        }
-        return;
-      }
-      if(isMine) mineActive.push([d.id, p]);
-      else others.push([d.id, p]);
+      (isMine ? allMineActive : allOthers).push([d.id, p, page]);
     });
-
-    allMineActive = mineActive;
-    allOthers = others;
-    nombreAffichesAutres = TAILLE_LOT_FP;
+    _fpDernier = snap.docs.length ? snap.docs[snap.docs.length - 1] : _fpDernier;
+    _fpPlus = snap.docs.length === PAQUET_FP;
     renderFilteredFeed();
+  } finally {
+    if(generation === _fpGeneration) _fpEnCours = false;
+  }
+}
 
-    const trashToggle = document.getElementById('trashToggle');
-    const trashCount = document.getElementById('trashCount');
-    const trashList = document.getElementById('trashList');
+async function chargerCorbeilleFP(){
+  const trashToggle = document.getElementById('trashToggle');
+  const trashCount = document.getElementById('trashCount');
+  const trashList = document.getElementById('trashList');
+  if(!currentUid){ trashToggle.style.display = 'none'; return; }
+  try{
+    const snap = await db.collection('fil_presse').where('uid','==',currentUid).get();
+    const mineTrashed = [];
+    const now = Date.now();
+    snap.forEach(function(d){
+      const p = d.data();
+      if(!p.deletedAt) return;
+      const delTime = p.deletedAt.toDate ? p.deletedAt.toDate().getTime() : new Date(p.deletedAt).getTime();
+      if(now - delTime > FIFTEEN_DAYS_MS){
+        (function(r){ (window.ArArchive ? ArArchive.supprimer(r, { type: 'fil_presse', raison: 'corbeille_15_jours' }) : r.delete()).catch(function(){}); })(doc(db,'fil_presse', d.id));
+      } else {
+        mineTrashed.push([d.id, p]);
+      }
+    });
     trashCount.textContent = mineTrashed.length;
     trashToggle.style.display = mineTrashed.length ? 'flex' : 'none';
     trashList.innerHTML = mineTrashed.map(function(x){return renderPost(x[0],x[1],{mine:true, trashed:true});}).join('');
+  }catch(e){ console.error('Fil Presse — corbeille :', e); }
+}
+
+async function loadFeed(){
+  _fpGeneration++;
+  _fpDernier = null; _fpPlus = true; _fpEnCours = false; _fpPage = 0;
+  allMineActive = [];
+  allOthers = [];
+  nombreAffichesAutres = TAILLE_LOT_FP;
+  try{
+    await chargerPageFP();
   }catch(err){
     console.error('Fil Presse — chargement impossible :', err);
     document.getElementById('feedList').innerHTML =
-      '<div class="empty-msg">'+TR('Impossible de charger le Fil Presse pour le moment.')+'</div>';
+      '<div class="empty-msg">'+TR('Impossible de charger le Fil Presse pour le moment.')
+      + '<br><button type="button" onclick="loadFeed()" style="margin-top:12px;padding:10px 22px;border:none;border-radius:999px;background:#e63224;color:#fff;font-weight:700;font-size:14px">↻ '+TR('Réessayer')+'</button></div>';
   }
+  chargerCorbeilleFP();
 }
+window.loadFeed = loadFeed;
 
 // Point vert "en ligne" — même règle sur toutes les pages : un signal "je suis là"
 // reçu il y a moins de 60 secondes (le plus récent des deux champs de présence).
@@ -707,14 +746,18 @@ function toastFP(msg){
   const t = document.createElement('div'); t.className = 'toast-fp'; t.textContent = msg;
   document.body.appendChild(t); setTimeout(function(){ t.remove(); }, 2400);
 }
+const _fichesAuteursLues = {};
 async function markAuthorsOnline(){
   const dots = document.querySelectorAll('.online-dot[data-author]');
   const uids = [...new Set(Array.from(dots).map(d => d.dataset.author).filter(Boolean))];
   for (const uid of uids) {
     if (uid === 'artiroyce_presse') continue;
     try {
-      const uSnap = await db.collection('utilisateurs').doc(uid).get();
-      const ms = uSnap.exists ? dernierSignalMs(uSnap.data()) : 0;
+      // Fiche complète lue une seule fois (photo) ; point vert via la petite fiche « presence ».
+      if (!_fichesAuteursLues[uid]) _fichesAuteursLues[uid] = db.collection('utilisateurs').doc(uid).get().catch(e => { delete _fichesAuteursLues[uid]; throw e; });
+      const uSnap = await _fichesAuteursLues[uid];
+      const pres = window.ArPresence ? await ArPresence.lire(uid) : null;
+      const ms = pres ? dernierSignalMs(pres) : (uSnap.exists ? dernierSignalMs(uSnap.data()) : 0);
       if (uSnap.exists) poserPhotoAuteur(uid, uSnap.data().photoAvatar);
       const enLigne = ms > 0 && (Date.now() - ms) < SEUIL_EN_LIGNE_MS;
       document.querySelectorAll('.online-dot[data-author="' + uid + '"]').forEach(d => d.style.display = enLigne ? 'block' : 'none');
@@ -1306,7 +1349,22 @@ function tenterOuverturePub() {
   if (++d.essais > 40) { _pubAOuvrir = null; clearInterval(_pubMinuteur); return; }
   if (!d.reset) { d.reset = true; try { if (searchTerm) { searchTerm = ''; renderFilteredFeed(); } } catch (err) {} }
   const el = document.getElementById('post-' + d.id);
-  if (!el) { try { if (allMineActive.concat(allOthers).some(x => x[0] === d.id)) { nombreAffichesAutres += 12; renderFilteredFeed(); } } catch (err) {} return; }
+  if (!el) {
+    try {
+      if (allMineActive.concat(allOthers).some(x => x[0] === d.id)) { nombreAffichesAutres += 12; renderFilteredFeed(); }
+      else if (!d.lue) {
+        // Pas dans les paquets déjà téléchargés : on lit seulement cette publication.
+        d.lue = true;
+        db.collection('fil_presse').doc(d.id).get().then(sn => {
+          if (!sn.exists || sn.data().deletedAt) return;
+          const p = sn.data();
+          ((currentUid && p.uid === currentUid) ? allMineActive : allOthers).unshift([sn.id, p, -1]);
+          renderFilteredFeed();
+        }).catch(() => {});
+      }
+    } catch (err) {}
+    return;
+  }
   _pubAOuvrir = null; clearInterval(_pubMinuteur);
   try { window.parent.postMessage({ type: 'publicationOuverte' }, '*'); } catch (err) {}
   el.scrollIntoView({ behavior: 'smooth', block: 'start' });

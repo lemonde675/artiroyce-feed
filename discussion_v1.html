@@ -2,6 +2,8 @@
 <html lang="fr" translate="no">
 <head>
 <script src="video-sans-icone.js"></script>
+<script src="reessayer.js"></script>
+<script src="presence.js"></script>
 <meta charset="UTF-8"/>
 <meta name="google" content="notranslate">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover"/>
@@ -2054,10 +2056,16 @@ function ecouterPresenceReelle(otherUid){
       if(pcOnline) pcOnline.style.display='none';
     }
   }
+  // Petite fiche « presence » (voir presence.js) au lieu de la fiche complète.
+  if(window.ArPresence){
+    unsubPresence=ArPresence.ecouter(otherUid, function(d){ donneesPresence=d||null; appliquerAffichage(); },
+      function(err){ console.error('Écoute présence impossible :',err); });
+  } else {
   unsubPresence=db.collection('utilisateurs').doc(otherUid).onSnapshot(function(doc){
     donneesPresence=doc.data()||null;
     appliquerAffichage();
   }, function(err){ console.error('Écoute présence impossible :',err); });
+  }
   presenceRecheckTimer=setInterval(appliquerAffichage, 15000);
 }
 async function marquerConversationCommeLue(){
@@ -2716,6 +2724,13 @@ let presenceListenersConvList={};
 function ecouterPresenceListeConversations(uids){
   uids.forEach(function(uid){
     if(presenceListenersConvList[uid]) return;
+    if(window.ArPresence){
+      presenceListenersConvList[uid]=ArPresence.ecouter(uid, function(d){
+        presenceDonneesListe[uid]=d||null;
+        appliquerPresenceCarte(uid);
+      }, function(err){ console.error('Présence liste conversations impossible pour',uid,':',err); });
+      return;
+    }
     presenceListenersConvList[uid]=db.collection('utilisateurs').doc(uid).onSnapshot(function(doc){
       presenceDonneesListe[uid]=doc.data()||null;
       appliquerPresenceCarte(uid);
@@ -5160,12 +5175,14 @@ function demarrerHeartbeatPresence(){
   if(window.parent && window.parent!==window) return;
   const battement = function(){
     if(document.visibilityState!=='visible') return;
+    if(window.ArPresence){ ArPresence.battre(currentUid); return; }
     const ts=firebase.firestore.FieldValue.serverTimestamp();
     db.collection('utilisateurs').doc(currentUid).set(
       { derniereVue: ts, derniereActivite: ts }, { merge:true }
     ).catch(function(e){ console.error('Heartbeat présence impossible :', e); });
   };
   const sortie = function(){
+    if(window.ArPresence){ ArPresence.sortie(currentUid); return; }
     db.collection('utilisateurs').doc(currentUid).set(
       { horsLigneDepuis: firebase.firestore.FieldValue.serverTimestamp() }, { merge:true }
     ).catch(function(){});

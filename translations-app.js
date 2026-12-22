@@ -30,6 +30,9 @@
      {n}, {p}, {m}, {nom} = valeur remplacée automatiquement.          */
   var LANGUES = ['EN','ES','PT','AR','ZH','RU','DE','JA','HI'];
   var PHRASES = [
+    ['La connexion est lente.','The connection is slow.','La conexión es lenta.','A conexão está lenta.','الاتصال بطيء.','网络连接较慢。','Медленное соединение.','Die Verbindung ist langsam.','接続が遅いです。','कनेक्शन धीमा है।'],
+    ['Réessayer','Try again','Reintentar','Tentar novamente','إعادة المحاولة','重试','Повторить','Erneut versuchen','再試行','फिर से कोशिश करें'],
+    ['Pas de connexion internet','No internet connection','Sin conexión a internet','Sem conexão com a internet','لا يوجد اتصال بالإنترنت','无网络连接','Нет подключения к интернету','Keine Internetverbindung','インターネットに接続されていません','इंटरनेट कनेक्शन नहीं है'],
     ['Chargement…','Loading…','Cargando…','Carregando…','جارٍ التحميل…','加载中…','Загрузка…','Wird geladen…','読み込み中…','लोड हो रहा है…'],
     ['Fermer','Close','Cerrar','Fechar','إغلاق','关闭','Закрыть','Schließen','閉じる','बंद करें'],
     ['Rechercher un pseudo, un métier, une ville…','Search a username, a trade, a city…','Buscar un usuario, un oficio, una ciudad…','Pesquisar um usuário, uma profissão, uma cidade…','ابحث عن اسم مستخدم أو مهنة أو مدينة…','搜索用户名、职业、城市…','Искать ник, профессию, город…','Nutzername, Beruf oder Stadt suchen…','ユーザー名・職業・都市で検索…','यूज़रनेम, पेशा या शहर खोजें…'],

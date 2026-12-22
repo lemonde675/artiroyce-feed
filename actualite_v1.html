@@ -2,6 +2,8 @@
 <html lang="fr" translate="no">
 <head>
 <meta charset="UTF-8"/>
+<script src="reessayer.js"></script>
+<script src="presence.js"></script>
 <meta name="google" content="notranslate">
 <script>
   // Traduction de l'intérieur (translations-app.js). Sans ce fichier : le français reste.
@@ -571,7 +573,7 @@ async function chargerSuivis() {
     const snap = await db.collection('utilisateurs').doc(currentUser.uid).collection('suivisActualite').get();
     followedUids = new Set(snap.docs.map(d => d.id));
     ajouterEtape('Suivis chargés ✅ (' + followedUids.size + ')');
-    listePublications = trierFeedParPriorite(listePublications);
+    recalculerPublications();
     afficherFeed();
   } catch (e) {
     ajouterEtape('Suivis ignorés : ' + (e && e.message || e));
@@ -651,14 +653,22 @@ function dernierSignalMs(d){
   });
   return m;
 }
+// Fiche de l'auteur (photo, statut) : lue UNE fois par visite, pas toutes les minutes.
+// Le point vert, lui, vient de la petite fiche « presence » (voir presence.js).
+const _fichesAuteurs = {};
+function ficheAuteur(uid){
+  if (!_fichesAuteurs[uid]) _fichesAuteurs[uid] = db.collection('utilisateurs').doc(uid).get().catch(e => { delete _fichesAuteurs[uid]; throw e; });
+  return _fichesAuteurs[uid];
+}
 async function marquerAuteursEnLigne(){
   const dots = document.querySelectorAll('.online-dot[data-author]');
   const uids = [...new Set(Array.from(dots).map(d => d.dataset.author).filter(Boolean))];
   for (const uid of uids) {
     if (uid === 'artiroyce_presse') continue;
     try {
-      const uSnap = await db.collection('utilisateurs').doc(uid).get();
-      const ms = uSnap.exists ? dernierSignalMs(uSnap.data()) : 0;
+      const uSnap = await ficheAuteur(uid);
+      const pres = window.ArPresence ? await ArPresence.lire(uid) : null;
+      const ms = pres ? dernierSignalMs(pres) : (uSnap.exists ? dernierSignalMs(uSnap.data()) : 0);
       // Même lecture : la photo de profil actuelle de l'auteur.
       photosAuteurs[uid] = (uSnap.exists && uSnap.data().photoAvatar) || '';
       appliquerPhotoAuteur(uid);
@@ -864,7 +874,19 @@ function tenterOuverturePub() {
   if (++d.essais > 40) { _pubAOuvrir = null; clearInterval(_pubMinuteur); return; }
   if (!d.reset) { d.reset = true; try { if (categorieActive !== 'Tout' || termeRecherche) { categorieActive = 'Tout'; termeRecherche = ''; const si = document.getElementById('searchInput'); if (si) si.value = ''; document.querySelectorAll('[data-cat]').forEach(p => p.classList.toggle('active', p.dataset.cat === 'Tout')); afficherFeed(); } } catch (err) {} }
   const el = document.querySelector('.post[data-id="' + d.id + '"]');
-  if (!el) { try { if (listePublications.some(x => x.id === d.id) && nombreAffiches < listePublications.length) { nombreAffiches += 12; afficherFeed(); } } catch (err) {} return; }
+  if (!el) {
+    try {
+      if (listePublications.some(x => x.id === d.id)) { if (nombreAffiches < listePublications.length) { nombreAffiches += 12; afficherFeed(); } }
+      else if (!d.lue && db) {
+        // Pas dans les paquets déjà téléchargés : on lit seulement cette publication.
+        d.lue = true;
+        db.collection('publications').doc(d.id).get().then(sn => {
+          if (sn.exists && !sn.data().corbeille) { _pubsExtra.set(sn.id, { id: sn.id, ...sn.data() }); recalculerPublications(); afficherFeed(); }
+        }).catch(() => {});
+      }
+    } catch (err) {}
+    return;
+  }
   _pubAOuvrir = null; clearInterval(_pubMinuteur);
   try { window.parent.postMessage({ type: 'publicationOuverte' }, '*'); } catch (err) {}
   el.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -1209,30 +1231,99 @@ function trierFeedParPriorite(liste) {
   }
 }
 
-function chargerPublications() {
+/* Chargement PAR PAQUETS (économie de données) :
+   avant, la page téléchargeait toutes les publications depuis le début, avec toutes
+   leurs photos, puis n'en montrait que quelques-unes. Maintenant on télécharge
+   PAQUET_PUB publications à la fois ; le paquet suivant n'arrive que lorsqu'on
+   approche du bas du fil. Chaque paquet reste « en direct » (J'aime, commentaires…).
+   Le classement par priorité s'applique à l'intérieur de chaque paquet, pour que
+   rien ne saute au-dessus de ce qu'on a déjà vu. */
+const PAQUET_PUB = 8;
+const _pagesPub = [];          // [{ docs: Map(id -> pub), dernier: DocumentSnapshot|null, arret, pret }]
+const _pubsSorties = new Map(); // publications poussées hors du 1er paquet par des nouvelles
+const _pubsExtra = new Map();   // publication ouverte par un lien, pas encore dans les paquets
+let _plusDePubs = true, _pageEnCours = false;
+
+function recalculerPublications() {
+  const vus = new Set();
+  const blocs = [Array.from(_pubsExtra.values())];
+  _pagesPub.forEach((pg, k) => {
+    const b = Array.from(pg.docs.values());
+    if (k === 0) b.push(...Array.from(_pubsSorties.values()));
+    blocs.push(b);
+  });
+  let resultat = [];
+  blocs.forEach(b => {
+    const propres = b.filter(p => { if (vus.has(p.id)) return false; vus.add(p.id); return !p.corbeille; });
+    resultat = resultat.concat(trierFeedParPriorite(propres));
+  });
+  listePublications = resultat;
+}
+
+function chargerPagePublications() {
+  if (_pageEnCours || !_plusDePubs) return;
+  const k = _pagesPub.length;
+  const avant = k > 0 ? _pagesPub[k - 1].dernier : null;
+  if (k > 0 && !avant) { _plusDePubs = false; return; }
+  _pageEnCours = true;
+  const page = { docs: new Map(), dernier: null, arret: null, pret: false };
+  _pagesPub.push(page);
+  let q = db.collection('publications').orderBy('createdAt', 'desc');
+  if (avant) q = q.startAfter(avant);
+  q = q.limit(PAQUET_PUB);
   try {
-    db.collection('publications').orderBy('createdAt', 'desc').onSnapshot(snap => {
-      const toutes = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+    page.arret = q.onSnapshot(snap => {
+      if (k === 0 && page.pret) {
+        // Une publication sortie du 1er paquet parce que de nouvelles sont arrivées :
+        // on la garde à l'écran (sinon elle disparaîtrait entre deux paquets).
+        snap.docChanges().forEach(ch => {
+          if (ch.type === 'removed' && page.docs.has(ch.doc.id)) _pubsSorties.set(ch.doc.id, page.docs.get(ch.doc.id));
+          if (ch.type !== 'removed') _pubsSorties.delete(ch.doc.id);
+        });
+      }
+      page.docs = new Map(snap.docs.map(d => [d.id, { id: d.id, ...d.data() }]));
+      if (!page.pret) {
+        page.pret = true;
+        page.dernier = snap.docs.length ? snap.docs[snap.docs.length - 1] : null;
+        if (snap.docs.length < PAQUET_PUB) _plusDePubs = false;
+        _pageEnCours = false;
+      }
       _publicationsRecues = true;
-      listePublications = trierFeedParPriorite(toutes.filter(p => !p.corbeille));
-      listeCorbeille = toutes.filter(p => p.corbeille && currentUser && p.auteurUid === currentUser.uid);
-
-      const maintenant = Date.now();
-      listeCorbeille
-        .filter(p => p.corbeilleDepuis && (maintenant - new Date(p.corbeilleDepuis).getTime()) > QUINZE_JOURS_MS)
-        .forEach(p => { const r = db.collection('publications').doc(p.id); (window.ArArchive ? ArArchive.supprimer(r, { type: 'publication', raison: 'corbeille_15_jours' }) : r.delete()).catch(e => console.error(e)); });
-
+      recalculerPublications();
       afficherFeed();
-      afficherCorbeille();
-      ajouterEtape('8. Publications chargées ✅ (' + listePublications.length + ')');
+      ajouterEtape('8. Publications chargées ✅ (' + listePublications.length + (_plusDePubs ? ', suite au défilement' : '') + ')');
     }, err => {
+      _pageEnCours = false;
+      _pagesPub.splice(_pagesPub.indexOf(page), 1);
+      // Le rond de chargement reste affiché : le bouton « Réessayer » (reessayer.js) apparaît.
       ajouterEtape('❌ Erreur lecture publications : ' + (err && err.message || err));
-      document.getElementById('feedLoading').style.display = 'none';
-      document.getElementById('feedEmpty').style.display = 'block';
     });
   } catch (e) {
+    _pageEnCours = false;
     ajouterEtape('❌ Exception chargerPublications : ' + (e && e.message || e));
   }
+}
+
+// Ma corbeille : seulement MES publications mises à la corbeille (petite lecture à part).
+let _arretCorbeille = null;
+function chargerMaCorbeille() {
+  if (!currentUser || _arretCorbeille) return;
+  try {
+    _arretCorbeille = db.collection('publications').where('auteurUid', '==', currentUser.uid).where('corbeille', '==', true)
+      .onSnapshot(snap => {
+        listeCorbeille = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+        const maintenant = Date.now();
+        listeCorbeille
+          .filter(p => p.corbeilleDepuis && (maintenant - new Date(p.corbeilleDepuis).getTime()) > QUINZE_JOURS_MS)
+          .forEach(p => { const r = db.collection('publications').doc(p.id); (window.ArArchive ? ArArchive.supprimer(r, { type: 'publication', raison: 'corbeille_15_jours' }) : r.delete()).catch(() => {}); });
+        afficherCorbeille();
+      }, err => ajouterEtape('Corbeille ignorée : ' + (err && err.message || err)));
+  } catch (e) {}
+}
+
+function chargerPublications() {
+  chargerPagePublications();
+  chargerMaCorbeille();
 }
 
 // Dispositions de grille "magazine" — reprises telles quelles de l'ancienne
@@ -1419,7 +1510,16 @@ function afficherFeed() {
     }
     return true;
   });
-  if (!filtrees.length) { vide.style.display = 'block'; conteneur.innerHTML = ''; return; }
+  if (!filtrees.length) {
+    if (_plusDePubs) {
+      // Rien dans les paquets déjà reçus pour ce filtre : on va chercher la suite.
+      vide.style.display = 'none';
+      conteneur.innerHTML = '<div style="text-align:center;color:#999;font-size:13px;padding:30px">' + TR('Chargement…') + '</div><div id="feedSentinelle" style="height:1px"></div>';
+      observerSentinelleFeed();
+      return;
+    }
+    vide.style.display = 'block'; conteneur.innerHTML = ''; return;
+  }
   vide.style.display = 'none';
   const visibles = filtrees.slice(0, nombreAffiches);
   const carouselHTML = buildCoverCarouselHTML(listePublications);
@@ -1478,7 +1578,7 @@ function afficherFeed() {
     );
     if (carouselHTML && (i + 1) % 5 === 0) html += carouselHTML;
   });
-  if (visibles.length < filtrees.length) {
+  if (visibles.length < filtrees.length || _plusDePubs) {
     html += '<div id="feedSentinelle" style="height:1px"></div>';
   }
   conteneur.innerHTML = html;
@@ -1518,7 +1618,11 @@ function observerSentinelleFeed() {
   if (_observateurFeed) _observateurFeed.disconnect();
   _observateurFeed = new IntersectionObserver((entrees) => {
     if (entrees[0].isIntersecting) {
+      const nbFiltrees = document.querySelectorAll('#feedPosts .post').length;
+      if (nombreAffiches > nbFiltrees && _plusDePubs) { chargerPagePublications(); return; }
       nombreAffiches += TAILLE_LOT;
+      // Bientôt au bout de ce qui est téléchargé : on prépare le paquet suivant.
+      if (_plusDePubs && nombreAffiches + TAILLE_LOT > listePublications.length) chargerPagePublications();
       afficherFeed();
     }
   }, { rootMargin: '400px' });

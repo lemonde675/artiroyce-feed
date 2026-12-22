@@ -2,6 +2,7 @@
 <html lang="fr" translate="no">
 <head>
 <script src="video-sans-icone.js"></script>
+<script src="reessayer.js"></script>
   <meta charset="UTF-8"/>
   <meta name="google" content="notranslate">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0"/>
@@ -851,9 +852,34 @@
     document.getElementById('errorScreen').classList.add('show');
   }, 5000);
 
+  // Point vert « en ligne » aussi quand on reste sur son profil (par exemple un
+  // professionnel dont le KYC n'est pas encore validé n'entre pas dans l'Accueil) :
+  // sans cela, les autres le voyaient « hors ligne, vu il y a longtemps ».
+  // Seulement si la page est ouverte seule (dans l'Accueil, c'est l'Accueil qui le fait).
+  let _presenceProfilLancee = false;
+  function demarrerPresenceProfil(uid){
+    try { if (_presenceProfilLancee || window.top !== window) return; } catch (e) { return; }
+    _presenceProfilLancee = true;
+    let derniereCopie = 0;
+    const battre = () => {
+      if (document.visibilityState !== 'visible') return;
+      const champs = { derniereVue: serverTimestamp(), derniereActivite: serverTimestamp() };
+      setDoc(doc(db, 'presence', uid), champs, { merge: true }).catch(() => { updateDoc(doc(db, 'utilisateurs', uid), champs).catch(() => {}); });
+      if (Date.now() - derniereCopie > 5 * 60000) { derniereCopie = Date.now(); updateDoc(doc(db, 'utilisateurs', uid), champs).catch(() => {}); }
+    };
+    const sortie = () => {
+      setDoc(doc(db, 'presence', uid), { horsLigneDepuis: serverTimestamp() }, { merge: true }).catch(() => {});
+      updateDoc(doc(db, 'utilisateurs', uid), { horsLigneDepuis: serverTimestamp() }).catch(() => {});
+    };
+    battre();
+    setInterval(battre, 25000);
+    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') battre(); else sortie(); });
+    window.addEventListener('pagehide', sortie);
+  }
   onAuthStateChanged(auth, async (user) => {
     if (!user) { clearTimeout(timeoutId); window.location.href = 'connexion.html'; return; }
     currentUser = user;
+    demarrerPresenceProfil(user.uid);
 
     const params = new URLSearchParams(window.location.search);
     const uidFromUrl = params.get('uid') || params.get('id');

@@ -2,6 +2,8 @@
 <html lang="fr" translate="no">
 <head>
 <script src="video-sans-icone.js"></script>
+<script src="reessayer.js"></script>
+<script src="presence.js"></script>
 <meta charset="UTF-8">
 <meta name="google" content="notranslate">
 <script>
@@ -606,14 +608,18 @@ function dernierSignalMs(d){
   });
   return m;
 }
+const _fichesAuteursLues = {};
 async function marquerAuteursEnLigne(){
   const dots = document.querySelectorAll('.online-dot[data-author]');
   const uids = [...new Set(Array.from(dots).map(d => d.dataset.author).filter(Boolean))];
   for (const uid of uids) {
     if (uid === 'artiroyce_presse') continue;
     try {
-      const uSnap = await db.collection('utilisateurs').doc(uid).get();
-      const ms = uSnap.exists ? dernierSignalMs(uSnap.data()) : 0;
+      // Fiche complète lue une seule fois (photo) ; point vert via la petite fiche « presence ».
+      if (!_fichesAuteursLues[uid]) _fichesAuteursLues[uid] = db.collection('utilisateurs').doc(uid).get().catch(e => { delete _fichesAuteursLues[uid]; throw e; });
+      const uSnap = await _fichesAuteursLues[uid];
+      const pres = window.ArPresence ? await ArPresence.lire(uid) : null;
+      const ms = pres ? dernierSignalMs(pres) : (uSnap.exists ? dernierSignalMs(uSnap.data()) : 0);
       if (uSnap.exists) poserPhotoAuteur(uid, uSnap.data().photoAvatar);
       const enLigne = ms > 0 && (Date.now() - ms) < SEUIL_EN_LIGNE_MS;
       document.querySelectorAll('.online-dot[data-author="' + uid + '"]').forEach(d => d.style.display = enLigne ? 'block' : 'none');

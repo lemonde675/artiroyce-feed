@@ -2,6 +2,7 @@
 <html lang="fr" translate="no">
 <head>
 <script src="video-sans-icone.js"></script>
+<script src="reessayer.js"></script>
 <meta charset="UTF-8"/>
 <meta name="google" content="notranslate">
 <script>
@@ -585,7 +586,10 @@ window.chargerStatuts=function(){
   if(window.__stEcoute&&window.__stEcouteUid===MOI_ID)return;   // déjà en écoute : pas de doublon
   if(window.__stEcoute){try{window.__stEcoute();}catch(e){}}
   window.__stEcouteUid=MOI_ID;
-  var q=window.fb.query(window.fb.collection(window.db,'statuts'),window.fb.orderBy('createdAt','desc'));
+  // Seulement les statuts des dernières 24 h (avant : TOUS les statuts depuis le début
+  // étaient téléchargés, puis les anciens étaient ignorés — gros gaspillage de données).
+  var depuis=new Date(Date.now()-VINGT_QUATRE_H_MS);
+  var q=window.fb.query(window.fb.collection(window.db,'statuts'),window.fb.where('createdAt','>=',depuis),window.fb.orderBy('createdAt','desc'));
   window.__stEcoute=window.fb.onSnapshot(q,function(snap){
     var map={};
     snap.forEach(function(docSnap){
