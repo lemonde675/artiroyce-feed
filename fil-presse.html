@@ -558,6 +558,10 @@ function renderFilteredFeed(){
 
 // Chargement progressif au défilement, comme Actualités/Offres/Élite —
 // jamais tout le fil d'un coup.
+// Réseau faible : le paquet suivant n'est pas arrivé, on réessaie tout seul un peu plus tard.
+function nouvelEssaiFP(){
+  setTimeout(function(){ try{ const sen = document.getElementById('sentinelleFP'); if(sen){ observateurFP.unobserve(sen); observateurFP.observe(sen); } }catch(e){} }, 4000);
+}
 const observateurFP = new IntersectionObserver(function(entrees){
   entrees.forEach(function(entree){
     if(entree.isIntersecting){
@@ -565,9 +569,9 @@ const observateurFP = new IntersectionObserver(function(entrees){
       if(nombreAffichesAutres < combinedFiltered.length){
         nombreAffichesAutres += TAILLE_LOT_FP;
         renderFilteredFeed();
-        if(_fpPlus && nombreAffichesAutres + TAILLE_LOT_FP > combinedFiltered.length) chargerPageFP().catch(function(){});
+        if(_fpPlus && nombreAffichesAutres + TAILLE_LOT_FP > combinedFiltered.length) chargerPageFP().catch(nouvelEssaiFP);
       } else if(_fpPlus){
-        chargerPageFP().catch(function(){});
+        chargerPageFP().catch(nouvelEssaiFP);
       }
     }
   });

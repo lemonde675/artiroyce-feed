@@ -205,7 +205,7 @@
       <span>🗑️</span><span id="corbeilleLabel">Corbeille (0)</span>
     </div>
     <div class="corbeille-liste" id="corbeilleListe"></div>
-    <div id="feedOffres"><div class="ar-charge"><div class="ar-spin"></div><span data-tr="Chargement des offres…">Chargement des offres…</span></div></div>
+    <div id="feedOffres"><div class="ar-charge" data-ar-chargement><div class="ar-spin"></div><span data-tr="Chargement des offres…">Chargement des offres…</span></div></div>
     <div id="sentinelle" style="height:1px"></div>
   </div>
 </div>
@@ -777,6 +777,9 @@ function chargerOffres(){
   log('8. Chargement des offres depuis Firestore… (jusqu\'à ' + limiteOffres + ')');
   if (_stopOffres) { _stopOffres(); _stopOffres = null; }
   _stopOffres = db.collection('offres').orderBy('createdAt','desc').limit(limiteOffres).onSnapshot(snap => {
+    // Réseau faible : Firestore donne d'abord une liste vide « hors ligne ». On garde le
+    // rond de chargement (et le bouton Réessayer) au lieu d'afficher « Aucune offre ».
+    if (snap.metadata.fromCache && snap.empty) { log('… réseau lent, on attend le serveur'); return; }
     _offresPeutEnAvoirPlus = snap.size >= limiteOffres;
     const toutes = snap.docs.map(d => ({ id: d.id, ...d.data() }));
     const brut = toutes.filter(o => !o.corbeille);

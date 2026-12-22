@@ -1272,7 +1272,18 @@ function chargerPagePublications() {
   if (avant) q = q.startAfter(avant);
   q = q.limit(PAQUET_PUB);
   try {
-    page.arret = q.onSnapshot(snap => {
+    // includeMetadataChanges : pour savoir quand la réponse vient VRAIMENT du serveur.
+    // Sur un réseau faible, Firestore envoie d'abord une réponse « hors ligne » (vide ou
+    // incomplète) : avant, elle faisait croire qu'il n'y avait plus rien après ce paquet.
+    page.arret = q.onSnapshot({ includeMetadataChanges: true }, snap => {
+      const duServeur = !snap.metadata.fromCache;
+      if (!page.pret && !duServeur) {
+        if (!snap.docs.length) return;                 // rien encore : on garde le chargement
+        page.docs = new Map(snap.docs.map(d => [d.id, { id: d.id, ...d.data() }]));
+        _publicationsRecues = true; recalculerPublications(); afficherFeed();
+        return;                                        // on attend la vraie réponse du serveur
+      }
+      if (page.pret && !snap.docChanges().length) return;   // simple changement d'état, rien à redessiner
       if (k === 0 && page.pret) {
         // Une publication sortie du 1er paquet parce que de nouvelles sont arrivées :
         // on la garde à l'écran (sinon elle disparaîtrait entre deux paquets).
@@ -1295,6 +1306,8 @@ function chargerPagePublications() {
     }, err => {
       _pageEnCours = false;
       _pagesPub.splice(_pagesPub.indexOf(page), 1);
+      // Nouvel essai automatique dans quelques secondes si on est au bas du fil.
+      setTimeout(() => { try { observerSentinelleFeed(); } catch (e) {} }, 4000);
       // Le rond de chargement reste affiché : le bouton « Réessayer » (reessayer.js) apparaît.
       ajouterEtape('❌ Erreur lecture publications : ' + (err && err.message || err));
     });
